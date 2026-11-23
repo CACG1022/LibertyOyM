@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Instalaciones FO</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cacg1022.github.io/LibertyOyM/seguimiento/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
-  <script src="app.js"></script>
+  <script src="https://cacg1022.github.io/LibertyOyM/seguimiento/app.js"></script>
   <style>
     :root{--border:rgba(255,255,255,.10);--text:#eef4ff;--muted:#9ab0d0;--shadow:0 18px 40px rgba(0,0,0,.28)}
     *{box-sizing:border-box}
@@ -343,7 +343,32 @@
   }
 }
 
-.et-review-row.no-evidence{background:rgba(127,29,29,.28)!important;box-shadow:inset 4px 0 0 #ef4444}.et-review-row.no-evidence td{color:#fecaca}.et-no-evidence-badge{display:inline-flex;padding:3px 8px;border-radius:999px;background:rgba(220,38,38,.22);border:1px solid rgba(248,113,113,.55);color:#fecaca;font-weight:800;font-size:10px}.et-evidence-ok-badge{display:inline-flex;padding:3px 8px;border-radius:999px;background:rgba(22,163,74,.18);border:1px solid rgba(74,222,128,.45);color:#bbf7d0;font-weight:800;font-size:10px}.et-physical-summary-title td{background:rgba(14,116,144,.14)!important;color:#bae6fd!important;font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid rgba(56,189,248,.25)}.et-max-note{font-size:9px;color:#89a7cc;margin-top:4px}</style>
+.et-review-row.no-evidence{background:rgba(127,29,29,.28)!important;box-shadow:inset 4px 0 0 #ef4444}.et-review-row.no-evidence td{color:#fecaca}.et-no-evidence-badge{display:inline-flex;padding:3px 8px;border-radius:999px;background:rgba(220,38,38,.22);border:1px solid rgba(248,113,113,.55);color:#fecaca;font-weight:800;font-size:10px}.et-evidence-ok-badge{display:inline-flex;padding:3px 8px;border-radius:999px;background:rgba(22,163,74,.18);border:1px solid rgba(74,222,128,.45);color:#bbf7d0;font-weight:800;font-size:10px}.et-physical-summary-title td{background:rgba(14,116,144,.14)!important;color:#bae6fd!important;font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid rgba(56,189,248,.25)}.et-max-note{font-size:9px;color:#89a7cc;margin-top:4px}
+/* ===== ACTA DE ENTREGA FTA-012 ===== */
+.et-head-actions{display:flex;align-items:center;gap:10px}
+.et-acta-btn{border:1px solid rgba(249,115,22,.65)!important;background:rgba(249,115,22,.14)!important;color:#fff!important;border-radius:10px!important;padding:9px 13px!important;font-size:12px!important;font-weight:900!important;cursor:pointer!important;white-space:nowrap!important;width:auto!important;min-width:0!important}
+.et-acta-btn:hover{background:rgba(249,115,22,.26)!important}
+#actaEntregaModal{z-index:10080!important;padding:10px!important;align-items:flex-start!important;overflow:auto!important}
+.acta-modal-box{width:min(1120px,100%)!important;max-height:none!important;background:#07152b!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:18px!important;padding:0!important;overflow:hidden!important}
+.acta-toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#081a34;border-bottom:1px solid rgba(148,163,184,.22);color:#fff}
+.acta-toolbar h3{margin:0;font-size:17px}.acta-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acta-toolbar .small-btn,.acta-toolbar .btn{width:auto!important;min-width:0!important;white-space:nowrap!important}
+.acta-editor-wrap{padding:18px;overflow:auto;background:#d9dde3}
+.acta-sheet{width:794px;min-height:1123px;margin:0 auto;background:#fff;color:#111;box-shadow:0 18px 55px rgba(0,0,0,.38);padding:18px 20px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;box-sizing:border-box}
+.acta-sheet *{box-sizing:border-box}.acta-main{border:2px solid #1b1b1b}.acta-header{display:grid;grid-template-columns:210px 1fr 205px;min-height:92px;border-bottom:2px solid #1b1b1b}.acta-header>div{border-right:1.5px solid #1b1b1b;padding:8px}.acta-header>div:last-child{border-right:0}.acta-logo-box{display:flex;flex-direction:column;justify-content:center}.acta-logo-box img{width:150px;height:auto;object-fit:contain}.acta-gerencia{margin-top:4px;font-weight:700;font-size:10px}.acta-title-cell{display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:900}.acta-meta-cell{font-size:12px;font-weight:800;line-height:1.35}
+.acta-section-pad{padding:8px}.acta-two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px}.acta-field-row{display:grid;grid-template-columns:140px 1fr;border:1.5px solid #222;min-height:30px}.acta-field-row+.acta-field-row{margin-top:8px}.acta-label{background:#f1f1f1;border-right:1.5px solid #222;padding:6px 8px;font-weight:800;display:flex;align-items:center}.acta-value{padding:0;display:flex;align-items:center;min-width:0}.acta-value input,.acta-cell-input,.acta-cell-textarea{width:100%!important;border:0!important;outline:none!important;background:transparent!important;color:#111!important;font:inherit!important;padding:6px 8px!important;min-height:28px!important;border-radius:0!important;box-shadow:none!important}.acta-cell-textarea{resize:vertical!important;min-height:125px!important;line-height:1.35!important}.acta-subtitle{font-size:16px;font-weight:900;padding:8px 8px 2px}.acta-free-label{font-weight:800;font-size:13px;margin:4px 0 5px}
+.acta-equip-wrap{padding:0 8px 8px}.acta-equip-table{width:100%;border-collapse:collapse}.acta-equip-table th,.acta-equip-table td{border:1.5px solid #222;padding:0;text-align:center;height:29px}.acta-equip-table th{background:#fff!important;color:#111!important;font-size:12px;padding:5px}.acta-equip-table td{background:#fff!important;color:#111!important}.acta-equip-table .acta-cell-input{background:#fff!important;color:#111!important;text-align:center}.acta-equip-table .acta-required-manual{background:#fff!important;color:#111!important}.acta-equip-del{width:25px!important;min-width:25px!important;padding:3px!important;background:#7f1d1d!important;color:#fff!important;border:0!important;border-radius:4px!important;cursor:pointer!important}
+.acta-observ-grid{display:grid;grid-template-columns:270px 1fr 125px;margin:8px;border:1.5px solid #222}.acta-observ-grid>div{border-right:1.5px solid #222}.acta-observ-grid>div:last-child{border-right:0}.acta-measure-title{font-size:16px;font-weight:900;padding:7px;border-bottom:1.5px solid #222}.acta-measure-row{display:grid;grid-template-columns:145px 1fr;border-bottom:1px solid #222;min-height:28px}.acta-measure-row:last-child{border-bottom:0}.acta-measure-row span{padding:6px;font-weight:700;border-right:1px solid #222}.acta-measure-row input{border:0!important;outline:none!important;width:100%!important;padding:5px!important;background:transparent!important;color:#111!important}.acta-observ-center{padding:0}.acta-observ-center textarea{width:100%!important;min-height:176px!important;border:0!important;outline:none!important;padding:10px!important;resize:none!important;font:inherit!important;color:#111!important;background:transparent!important}.acta-diagram{display:flex;align-items:center;justify-content:center;padding:8px}.acta-diagram svg{width:105px;height:105px}
+.acta-signatures{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:10px 12px 14px}.acta-sign-block{padding-top:18px}.acta-sign-line{border-bottom:1.5px solid #111;height:34px;margin-bottom:3px}.acta-sign-label{font-size:11px;text-align:center}.acta-copy{font-size:10px;font-weight:700;padding:0 12px 10px}
+.acta-required-manual{background:#fff7ed!important}.acta-tip{font-size:10px;color:#f59e0b;margin:0 0 10px;text-align:center}
+@media(max-width:850px){#actaEntregaModal{padding:0!important}.acta-modal-box{border-radius:0!important;width:100%!important}.acta-toolbar{align-items:flex-start;flex-direction:column}.acta-toolbar-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.acta-editor-wrap{padding:8px;overflow:auto}.acta-sheet{transform-origin:top left;zoom:.56;margin:0}.et-head-actions{gap:5px}.et-acta-btn{padding:7px 8px!important;font-size:10px!important}}
+
+
+.acta-main .acta-field-fecha{grid-template-columns:155px minmax(0,1fr)}
+.acta-main .acta-field-fecha .acta-label{white-space:nowrap}
+.acta-main .acta-field-telefono{grid-template-columns:150px minmax(0,1fr)}
+.acta-main .acta-field-telefono .acta-label{white-space:nowrap}
+</style>
 
 <style>
 /* Reportes y acciones en una sola fila */
@@ -798,6 +823,168 @@
   }
 }
 </style>
+
+
+<style>
+/* =====================================================================
+   VISTA MÓVIL REAL - panel principal de Instalaciones FO
+   Evita el escalado de escritorio y elimina el scroll horizontal.
+   ===================================================================== */
+@media (max-width: 760px){
+  html,body{width:100% !important;max-width:100% !important;overflow-x:hidden !important}
+  #root,.page,.main{width:100% !important;max-width:100% !important;min-width:0 !important}
+
+  /* La barra lateral de escritorio no debe ocupar una pantalla completa arriba */
+  .page,.page.sidebar-hidden{display:block !important;grid-template-columns:none !important}
+  .sidebar,#sidebarToggleTab{display:none !important}
+  .main{padding:12px 10px 82px !important;margin:0 !important}
+
+  /* Cabecera */
+  .header{margin-bottom:10px !important}
+  .header h1{font-size:20px !important;line-height:1.15 !important;margin:0 0 4px !important}
+  .header p{font-size:10px !important;line-height:1.35 !important;margin:0 !important;color:#a9bddb !important}
+
+  /* Búsqueda y filtros: una sola dirección de desplazamiento */
+  .top-layout{display:block !important;margin:10px 0 12px !important}
+  .toolbar-row,.toolbar-left,.delivery-filter-grid{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:8px !important;
+    width:100% !important;
+  }
+  .toolbar-left > *, .delivery-filter-grid > *, .multi-select-wrap{
+    width:100% !important;min-width:0 !important;max-width:none !important;margin:0 !important;
+  }
+  .control,.multi-select-btn,.delivery-filter-grid .control{
+    min-height:44px !important;padding:10px 12px !important;font-size:13px !important;border-radius:11px !important;
+  }
+  .delivery-filter-panel{margin:8px 0 10px !important;padding:10px !important;border-radius:13px !important}
+  .delivery-filter-title{font-size:12px !important;margin-bottom:7px !important}
+  .filter-help{font-size:9px !important;line-height:1.3 !important;margin-top:7px !important}
+  .multi-select-menu{position:fixed !important;left:10px !important;right:10px !important;top:18vh !important;max-height:62vh !important;z-index:5000 !important}
+
+  /* KPIs semanales */
+  .weekly-kpis{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;width:100% !important;margin:0 0 10px !important;
+  }
+  .weekly-card{min-width:0 !important;min-height:86px !important;padding:10px !important;border-radius:13px !important}
+  .weekly-card .label{font-size:9px !important;line-height:1.15 !important}
+  .weekly-card .value{font-size:21px !important;margin-top:6px !important}
+  .weekly-card .unit{font-size:9px !important}
+
+  /* KPIs generales */
+  #summary.summary,.summary{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;width:100% !important;margin:0 0 10px !important;
+  }
+  #summary .stat,.summary .stat{
+    min-width:0 !important;min-height:98px !important;padding:10px !important;border-radius:13px !important;
+  }
+  #summary .stat .label,.summary .stat .label{font-size:9px !important;line-height:1.15 !important;margin-bottom:5px !important}
+  #summary .stat .value,.summary .stat .value{font-size:22px !important;line-height:1 !important}
+  #summary .stat .sub,.summary .stat .sub{font-size:8.5px !important;line-height:1.2 !important;margin-top:5px !important}
+  #summary .docs-export-btn{min-height:30px !important;padding:5px 6px !important;font-size:8px !important}
+
+  /* Botonera de reportes: 2 columnas, nunca scroll lateral */
+  .actions-below-kpis,.actions-below-kpis .toolbar-right{overflow:visible !important;width:100% !important}
+  .actions-below-kpis .filter-actions{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:7px !important;width:100% !important;
+  }
+  .actions-below-kpis .filter-actions > *{
+    width:100% !important;min-width:0 !important;max-width:none !important;white-space:normal !important;
+  }
+  .actions-below-kpis .btn,.actions-below-kpis button{
+    width:100% !important;min-height:42px !important;padding:7px 8px !important;
+    font-size:10px !important;line-height:1.15 !important;border-radius:10px !important;
+  }
+
+  /* Tabla principal convertida en tarjetas móviles */
+  .card{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:0 !important}
+  .card > .table-wrap{overflow:visible !important;width:100% !important;border:0 !important}
+  .card > .table-wrap > table{
+    display:block !important;width:100% !important;min-width:0 !important;max-width:100% !important;
+    border-collapse:separate !important;
+  }
+  .card > .table-wrap > table > thead{display:none !important}
+  .card > .table-wrap > table > tbody{display:block !important;width:100% !important}
+  .card > .table-wrap > table > tbody > tr{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    width:100% !important;margin:0 0 10px !important;padding:7px !important;gap:0 !important;
+    border:1px solid rgba(96,165,250,.20) !important;border-radius:14px !important;
+    background:linear-gradient(180deg,#0b1931,#09162b) !important;overflow:hidden !important;
+    box-shadow:0 8px 22px rgba(0,0,0,.16) !important;
+  }
+  .card > .table-wrap > table > tbody > tr.row-entregada{background:linear-gradient(180deg,rgba(10,73,73,.88),rgba(8,50,54,.94)) !important;border-color:rgba(34,197,94,.30) !important}
+  .card > .table-wrap > table > tbody > tr.row-cancelada{background:linear-gradient(180deg,rgba(76,28,54,.93),rgba(55,24,45,.96)) !important;border-color:rgba(239,68,68,.34) !important}
+  .card > .table-wrap > table > tbody > tr.row-gestion-emsa{background:linear-gradient(180deg,rgba(73,58,31,.92),rgba(50,42,27,.96)) !important;border-color:rgba(245,158,11,.34) !important}
+
+  .card > .table-wrap > table > tbody > tr > td{
+    display:block !important;min-width:0 !important;width:auto !important;padding:7px 8px !important;
+    border:0 !important;border-bottom:1px solid rgba(255,255,255,.045) !important;
+    font-size:11px !important;line-height:1.25 !important;overflow-wrap:anywhere !important;
+  }
+  .card > .table-wrap > table > tbody > tr > td::before{
+    display:block !important;margin-bottom:3px !important;color:#82b7f4 !important;
+    font-size:8px !important;line-height:1 !important;font-weight:800 !important;
+    text-transform:uppercase !important;letter-spacing:.045em !important;
+  }
+  .card > .table-wrap > table > tbody > tr > td:nth-child(1)::before{content:"Fecha ingreso"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(2)::before{content:"ID Cambio"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(3)::before{content:"ID Tarea"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(4)::before{content:"ID Cliente"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(5)::before{content:"Cliente"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(6)::before{content:"Operador"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(7)::before{content:"Estado general"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(8)::before{content:"Permisos"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(9)::before{content:"Agendamiento"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(10)::before{content:"Fecha entrega"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(11)::before{content:"Duración total"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(12)::before{content:"Tiempo muerto"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(13)::before{content:"Duración efectiva"}
+  .card > .table-wrap > table > tbody > tr > td:nth-child(14)::before{content:"Acciones"}
+
+  /* Campos que necesitan todo el ancho */
+  .card > .table-wrap > table > tbody > tr > td:nth-child(5),
+  .card > .table-wrap > table > tbody > tr > td:nth-child(7),
+  .card > .table-wrap > table > tbody > tr > td:nth-child(13),
+  .card > .table-wrap > table > tbody > tr > td:nth-child(14){grid-column:1 / -1 !important}
+
+  .card > .table-wrap .title{font-size:13px !important;line-height:1.15 !important}
+  .card > .table-wrap .desc{font-size:9px !important;line-height:1.25 !important;margin-top:2px !important;color:#b6c8e3 !important}
+  .card > .table-wrap .badge{font-size:9px !important;padding:5px 8px !important}
+
+  /* KPIs de duración dentro de cada registro */
+  .card > .table-wrap .row-kpi{
+    width:100% !important;min-width:0 !important;display:flex !important;align-items:center !important;
+    justify-content:space-between !important;gap:6px !important;padding:7px 9px !important;border-radius:10px !important;
+  }
+  .card > .table-wrap .rk-label{font-size:8px !important}
+  .card > .table-wrap .rk-value{font-size:14px !important;white-space:nowrap !important}
+
+  /* Acciones del registro */
+  .card > .table-wrap .actions-grid{
+    display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:6px !important;width:100% !important;max-width:none !important;min-width:0 !important;
+  }
+  .card > .table-wrap .actions-grid button{
+    width:100% !important;min-width:0 !important;height:38px !important;min-height:38px !important;
+    font-size:10px !important;padding:6px !important;border-radius:9px !important;
+  }
+  .card > .table-wrap .actions-grid .audit-btn:last-child:nth-child(odd){grid-column:1 / -1 !important}
+
+  .empty{font-size:12px !important;padding:18px 10px !important}
+  .floating-add{right:14px !important;bottom:18px !important;width:50px !important;height:50px !important;z-index:200 !important}
+}
+
+@media (max-width: 380px){
+  #summary.summary,.summary,.weekly-kpis{grid-template-columns:1fr 1fr !important}
+  .actions-below-kpis .filter-actions{grid-template-columns:1fr 1fr !important}
+  .card > .table-wrap > table > tbody > tr{grid-template-columns:1fr 1fr !important}
+}
+</style>
+
 </head>
 <body>
 <div id="root"></div>
@@ -1140,9 +1327,12 @@
       <div class="et-head">
         <div>
           <div class="et-head-title">Entrega técnica y pruebas del servicio</div>
-          <div class="et-head-sub">Asistente de validación, evidencias y acta técnica de entrega.</div>
+          <div class="et-head-sub">Asistente de validación, evidencias y pruebas técnicas del servicio.</div>
         </div>
-        <button type="button" class="close-btn" onclick="cerrarEntregaTecnica()">✕</button>
+        <div class="et-head-actions">
+          <button type="button" class="et-acta-btn" onclick="abrirActaEntrega()">📄 Acta de entrega</button>
+          <button type="button" class="close-btn" onclick="cerrarEntregaTecnica()">✕</button>
+        </div>
       </div>
 
       <div id="etClientStrip" class="et-client-strip"></div>
@@ -1152,7 +1342,7 @@
           <div class="et-step active" data-et-step="1" onclick="irPasoEntrega(1)"><span class="n">1</span> Configuración</div>
           <div class="et-step" data-et-step="2" onclick="irPasoEntrega(2)"><span class="n">2</span> Fotografías</div>
           <div class="et-step" data-et-step="3" onclick="irPasoEntrega(3)"><span class="n">3</span> Pruebas</div>
-          <div class="et-step" data-et-step="4" onclick="irPasoEntrega(4)"><span class="n">4</span> Cierre / PDF</div>
+          <div class="et-step" data-et-step="4" onclick="irPasoEntrega(4)"><span class="n">4</span> Reporte / PDF</div>
         </div>
 
         <section id="etPanel1" class="et-panel active">
@@ -1220,10 +1410,10 @@
             <div style="overflow:auto"><table class="et-summary-table"><thead><tr><th>Prueba</th><th>Estado</th><th>Resultado</th><th>Evidencia</th></tr></thead><tbody id="etReviewBody"></tbody></table></div>
           </div>
           <div class="et-section">
-            <h4>Generación del acta</h4>
-            <div class="muted-note">El PDF incluye identificación del servicio, resumen de pruebas, resultados técnicos y registro fotográfico.</div>
+            <h4>Generación del reporte de pruebas</h4>
+            <div class="muted-note">El PDF consolida la identificación del servicio, el resumen de pruebas, los resultados técnicos y el registro fotográfico.</div>
             <div class="et-test-actions">
-              <button type="button" class="btn ghost" onclick="generarPdfEntregaTecnica()">Generar PDF profesional</button>
+              <button type="button" class="btn ghost" onclick="generarPdfEntregaTecnica()">Generar reporte PDF</button>
               <button type="button" class="btn" onclick="guardarEntregaTecnica(true)">Finalizar entrega</button>
             </div>
           </div>
@@ -1242,6 +1432,25 @@
           <button type="button" class="btn" onclick="pasoSiguienteEntrega()">Siguiente</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="actaEntregaModal" class="modal-backdrop">
+  <div class="modal acta-modal-box">
+    <div class="acta-toolbar">
+      <div><h3>Acta de entrega colocación de equipos</h3><div class="muted-note">Vista editable previa a impresión · FTA-012</div></div>
+      <div class="acta-toolbar-actions">
+        <button type="button" class="small-btn" onclick="agregarFilaEquipoActa()">+ Agregar equipo</button>
+        <button type="button" class="small-btn" onclick="guardarBorradorActa()">Guardar borrador</button>
+        <button type="button" class="btn" onclick="imprimirActaEntrega()">🖨 Imprimir acta</button>
+        <button type="button" class="close-btn" onclick="cerrarActaEntrega()">✕</button>
+      </div>
+    </div>
+    <div class="acta-editor-wrap">
+      <div class="acta-tip">Los campos resaltados suavemente son editables. Los datos del equipo deben diligenciarse manualmente antes de imprimir.</div>
+      <div id="actaEntregaSheet" class="acta-sheet"></div>
     </div>
   </div>
 </div>
@@ -4393,6 +4602,90 @@ function etPhotoCount(){return Object.values(etState.photos).reduce((s,a)=>s+(a?
 function etRequiredPhysicalComplete(){return Object.keys(ET_PHOTO_DEFS).every(k=>(etState.photos[k]||[]).length>0);}
 function etTestComplete(t){return t && t.estado && t.estado!=='PENDIENTE';}
 
+
+const ACTA_LIBERTY_LOGO='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7t7z58bZn69QRe-2ol82i5kCPxebnFsCmmRsR_EGrOA&s=10';
+let actaEntregaState=null;
+function actaEsc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function actaHoy(){const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+function actaValorRow(r,...keys){for(const k of keys){const v=r?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return String(v).trim();}return '';}
+function actaTecnicoDefault(){
+  const input=document.getElementById('etTecnico')?.value?.trim();
+  const r=etState.row||{};
+  return input||actaValorRow(r,'responsable','tecnico','tecnico_responsable')||localStorage.getItem('user_email')||'';
+}
+function crearActaStateInicial(){
+  const r=etState.row||{};
+  return {
+    fecha:actaHoy(), ae:'', ciudad:actaValorRow(r,'ciudad','municipio','CIUDAD','MUNICIPIO')||'VILLAVICENCIO',
+    operador:actaValorRow(r,'operador'), id:actaValorRow(r,'id_cliente'), empleadoEntrega:actaTecnicoDefault(), cargoEntrega:'TECNICO O&M',
+    nombreEnlace:actaValorRow(r,'cliente'), direccionEnlace:actaValorRow(r,'direccion'), barrio:actaValorRow(r,'barrio','BARRIO'), telefono:actaValorRow(r,'telefono','celular','telefono_celular'),
+    equipos:[{equipo:'',activo:'',serial:''},{equipo:'',activo:'',serial:''}],
+    faseNeutro:'',faseTierra:'',tierraNeutro:'',temperatura:'',humedad:'',observaciones:'',
+    empresaRecibe:actaValorRow(r,'cliente'), nit:'', empleadoRecibe:'', cargoRecibe:''
+  };
+}
+function actaStorageKey(){const r=etState.row||{};return 'acta_entrega_'+String(r.id||r.id_cliente||r.id_cambio||'actual');}
+function cargarBorradorActaLocal(){try{const raw=localStorage.getItem(actaStorageKey());return raw?JSON.parse(raw):null;}catch(_){return null;}}
+window.guardarBorradorActa=function(){
+  actaEntregaState=capturarActaFormulario();
+  try{localStorage.setItem(actaStorageKey(),JSON.stringify(actaEntregaState));etSetMsg('Borrador del acta guardado en este dispositivo.','ok');}catch(e){alert('No fue posible guardar el borrador: '+e.message);}
+};
+window.abrirActaEntrega=function(){
+  if(!etState.row){alert('Primero selecciona una instalación.');return;}
+  actaEntregaState=cargarBorradorActaLocal()||crearActaStateInicial();
+  document.getElementById('actaEntregaModal')?.classList.add('show');
+  renderActaEntregaEditable();
+};
+window.cerrarActaEntrega=function(){
+  if(document.getElementById('actaEntregaModal')?.classList.contains('show')) actaEntregaState=capturarActaFormulario();
+  document.getElementById('actaEntregaModal')?.classList.remove('show');
+};
+function actaInput(name,value,cls=''){return `<input class="acta-cell-input ${cls}" data-acta="${actaEsc(name)}" value="${actaEsc(value)}">`;}
+function actaField(label,name,value,cls=''){return `<div class="acta-field-row"><div class="acta-label">${actaEsc(label)}</div><div class="acta-value">${actaInput(name,value,cls)}</div></div>`;}
+function actaEquipoRows(editable=true){
+  const eq=actaEntregaState?.equipos||[];
+  return eq.map((x,i)=>`<tr><td>${editable?actaInput('equipo_'+i,x.equipo,'acta-required-manual'):actaEsc(x.equipo||'')}</td><td>${editable?actaInput('activo_'+i,x.activo,'acta-required-manual'):actaEsc(x.activo||'')}</td><td>${editable?actaInput('serial_'+i,x.serial,'acta-required-manual'):actaEsc(x.serial||'')}</td>${editable?`<td style="width:30px;border:0"><button type="button" class="acta-equip-del" onclick="eliminarFilaEquipoActa(${i})">×</button></td>`:''}</tr>`).join('');
+}
+function actaDiagramSvg(){return `<svg viewBox="0 0 120 120" aria-label="Diagrama eléctrico"><circle cx="60" cy="60" r="46" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="60" cy="60" r="30" fill="none" stroke="#777" stroke-dasharray="3 3"/><line x1="60" y1="9" x2="60" y2="34" stroke="#111" stroke-width="2"/><line x1="60" y1="86" x2="60" y2="111" stroke="#111" stroke-width="2"/><line x1="9" y1="60" x2="34" y2="60" stroke="#111" stroke-width="2"/><line x1="86" y1="60" x2="111" y2="60" stroke="#111" stroke-width="2"/><text x="56" y="52" font-size="20" font-weight="700">+</text><text x="56" y="76" font-size="26" font-weight="700">−</text><text x="88" y="56" font-size="8">F</text><text x="56" y="16" font-size="8">N</text><text x="54" y="108" font-size="8">T</text></svg>`;}
+function renderActaDocumento(st,editable=true){
+  actaEntregaState=st;
+  const inp=(n,v,cl='')=>editable?actaInput(n,v,cl):`<div style="padding:6px 8px;min-height:28px">${actaEsc(v||'')}</div>`;
+  const field=(l,n,v,cl='')=>`<div class="acta-field-row ${n==='telefono'?'acta-field-telefono':(n==='fecha'?'acta-field-fecha':'')}"><div class="acta-label">${actaEsc(l)}</div><div class="acta-value">${inp(n,v,cl)}</div></div>`;
+  const ta=(n,v)=>editable?`<textarea class="acta-cell-textarea" data-acta="${actaEsc(n)}">${actaEsc(v)}</textarea>`:`<div style="padding:10px;min-height:176px;white-space:pre-wrap">${actaEsc(v||'')}</div>`;
+  const meas=(label,n,v)=>`<div class="acta-measure-row"><span>${label}</span>${editable?`<input data-acta="${n}" value="${actaEsc(v)}">`:`<div style="padding:6px">${actaEsc(v||'')}</div>`}</div>`;
+  return `<div class="acta-main">
+    <div class="acta-header"><div class="acta-logo-box"><img src="${ACTA_LIBERTY_LOGO}" alt="Liberty Networks"><div class="acta-gerencia">GERENCIA DE OPERACIONES</div></div><div class="acta-title-cell">ACTA DE ENTREGA COLOCACIÓN DE EQUIPOS</div><div class="acta-meta-cell">VERSIÓN: 3<br>CÓDIGO: FTA-012<br>PÁGINA: 1 DE 1</div></div>
+    <div class="acta-two-col"><div>${field('Fecha (dd/m/año):','fecha',st.fecha)}</div><div>${field('AE no:','ae',st.ae,'acta-required-manual')}</div></div>
+    <div class="acta-two-col"><div>${field('Ciudad:','ciudad',st.ciudad)}</div><div>${field('Operador:','operador',st.operador)}${field('ID:','id',st.id)}</div></div>
+    <div class="acta-subtitle">ENTREGA:</div>
+    <div class="acta-two-col"><div>${field('Empleado:','empleadoEntrega',st.empleadoEntrega)}</div><div>${field('Cargo:','cargoEntrega',st.cargoEntrega)}</div></div>
+    <div class="acta-two-col"><div><div class="acta-free-label">Nombre Enlace:</div>${inp('nombreEnlace',st.nombreEnlace)}</div><div><div class="acta-free-label">Dirección Enlace:</div>${inp('direccionEnlace',st.direccionEnlace)}</div></div>
+    <div class="acta-two-col"><div>${field('Barrio:','barrio',st.barrio,'acta-required-manual')}</div><div>${field('Teléfono/Celular:','telefono',st.telefono,'acta-required-manual')}</div></div>
+    <div class="acta-equip-wrap"><table class="acta-equip-table"><thead><tr><th colspan="${editable?4:3}" style="font-size:15px">DATOS DEL EQUIPO</th></tr><tr><th>Equipo Instalado</th><th>Activo Equipo</th><th>Serial Equipo</th>${editable?'<th style="border:0;background:#fff"></th>':''}</tr></thead><tbody>${actaEquipoRows(editable)}</tbody></table></div>
+    <div class="acta-observ-grid"><div><div class="acta-measure-title">OBSERVACIONES:</div>${meas('Fase y Neutro =','faseNeutro',st.faseNeutro)}${meas('Fase y Tierra =','faseTierra',st.faseTierra)}${meas('Tierra y Neutro =','tierraNeutro',st.tierraNeutro)}${meas('Temperatura (0-30°C) =','temperatura',st.temperatura)}${meas('Humedad (5%-85%) =','humedad',st.humedad)}</div><div class="acta-observ-center">${ta('observaciones',st.observaciones)}</div><div class="acta-diagram">${actaDiagramSvg()}</div></div>
+    <div class="acta-subtitle">RECIBE:</div>
+    <div class="acta-two-col"><div>${field('Empresa:','empresaRecibe',st.empresaRecibe)}</div><div>${field('Nit:','nit',st.nit,'acta-required-manual')}</div></div>
+    <div class="acta-two-col"><div>${field('Empleado:','empleadoRecibe',st.empleadoRecibe,'acta-required-manual')}</div><div>${field('Cargo:','cargoRecibe',st.cargoRecibe,'acta-required-manual')}</div></div>
+    <div class="acta-signatures"><div class="acta-sign-block"><div class="acta-sign-line"></div><div class="acta-sign-label">Entrega</div></div><div class="acta-sign-block"><div class="acta-sign-line"></div><div class="acta-sign-label">Recibe</div></div></div>
+    <div class="acta-copy">© LIBERTY NETWORKS</div>
+  </div>`;
+}
+function renderActaEntregaEditable(){const el=document.getElementById('actaEntregaSheet');if(el)el.innerHTML=renderActaDocumento(actaEntregaState||crearActaStateInicial(),true);}
+function capturarActaFormulario(){
+  const base=actaEntregaState||crearActaStateInicial(); const get=n=>document.querySelector(`#actaEntregaSheet [data-acta="${n}"]`)?.value??base[n]??'';
+  const equipos=[];document.querySelectorAll('#actaEntregaSheet tbody tr').forEach((tr,i)=>equipos.push({equipo:get('equipo_'+i),activo:get('activo_'+i),serial:get('serial_'+i)}));
+  return {...base,fecha:get('fecha'),ae:get('ae'),ciudad:get('ciudad'),operador:get('operador'),id:get('id'),empleadoEntrega:get('empleadoEntrega'),cargoEntrega:get('cargoEntrega'),nombreEnlace:get('nombreEnlace'),direccionEnlace:get('direccionEnlace'),barrio:get('barrio'),telefono:get('telefono'),equipos,faseNeutro:get('faseNeutro'),faseTierra:get('faseTierra'),tierraNeutro:get('tierraNeutro'),temperatura:get('temperatura'),humedad:get('humedad'),observaciones:get('observaciones'),empresaRecibe:get('empresaRecibe'),nit:get('nit'),empleadoRecibe:get('empleadoRecibe'),cargoRecibe:get('cargoRecibe')};
+}
+window.agregarFilaEquipoActa=function(){actaEntregaState=capturarActaFormulario();if(actaEntregaState.equipos.length>=4){alert('Para conservar el acta en una sola página se permiten máximo 4 equipos.');return;}actaEntregaState.equipos.push({equipo:'',activo:'',serial:''});renderActaEntregaEditable();};
+window.eliminarFilaEquipoActa=function(i){actaEntregaState=capturarActaFormulario();if(actaEntregaState.equipos.length<=1){alert('Debe quedar al menos una fila de equipo.');return;}actaEntregaState.equipos.splice(Number(i),1);renderActaEntregaEditable();};
+window.imprimirActaEntrega=function(){
+  actaEntregaState=capturarActaFormulario();
+  const htmlDoc=renderActaDocumento(actaEntregaState,false);
+  const w=window.open('','_blank','width=980,height=850'); if(!w){alert('El navegador bloqueó la ventana de impresión. Habilita ventanas emergentes para este sitio.');return;}
+  const css=`@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:10pt}.acta-sheet{width:100%;margin:0;background:#fff}.acta-main{border:1.5px solid #111}.acta-header{display:grid;grid-template-columns:29% 46% 25%;min-height:70px;border-bottom:1.5px solid #111}.acta-header>div{border-right:1px solid #111;padding:6px}.acta-header>div:last-child{border-right:0}.acta-logo-box{display:flex;flex-direction:column;justify-content:center}.acta-logo-box img{width:120px;height:auto}.acta-gerencia{font-weight:700;font-size:8pt;margin-top:2px}.acta-title-cell{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12pt;font-weight:900}.acta-meta-cell{font-size:8.5pt;font-weight:800;line-height:1.25}.acta-two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:6px}.acta-field-row{display:grid;grid-template-columns:115px minmax(0,1fr);border:1px solid #111;min-height:23px}.acta-field-row+.acta-field-row{margin-top:5px}.acta-label{background:#f2f2f2;border-right:1px solid #111;padding:4px 6px;font-weight:800;display:flex;align-items:center;white-space:nowrap}.acta-value{min-width:0;overflow:hidden}.acta-field-fecha{grid-template-columns:142px minmax(0,1fr)}.acta-field-fecha .acta-label{white-space:nowrap;font-size:8.5pt;padding-left:5px;padding-right:5px}.acta-field-telefono{grid-template-columns:132px minmax(0,1fr)}.acta-field-telefono .acta-label{white-space:nowrap;font-size:8.5pt;padding-left:5px;padding-right:5px}.acta-subtitle{font-size:11pt;font-weight:900;padding:5px 6px 1px}.acta-free-label{font-weight:800;margin:2px 0 3px}.acta-equip-wrap{padding:0 6px 5px}.acta-equip-table{width:100%;border-collapse:collapse}.acta-equip-table th,.acta-equip-table td{border:1px solid #111;padding:4px;text-align:center;height:23px}.acta-equip-table th{background:#fff;color:#111}.acta-equip-table td{background:#fff;color:#111}.acta-observ-grid{display:grid;grid-template-columns:31% 54% 15%;margin:6px;border:1px solid #111}.acta-observ-grid>div{border-right:1px solid #111}.acta-observ-grid>div:last-child{border-right:0}.acta-measure-title{font-size:11pt;font-weight:900;padding:5px;border-bottom:1px solid #111}.acta-measure-row{display:grid;grid-template-columns:60% 40%;border-bottom:1px solid #111;min-height:22px}.acta-measure-row:last-child{border-bottom:0}.acta-measure-row span{padding:4px;border-right:1px solid #111;font-weight:700}.acta-observ-center{min-height:122px}.acta-diagram{display:flex;align-items:center;justify-content:center;padding:4px}.acta-diagram svg{width:78px;height:78px}.acta-signatures{display:grid;grid-template-columns:1fr 1fr;gap:35px;padding:6px 10px 8px}.acta-sign-block{padding-top:16px}.acta-sign-line{border-bottom:1px solid #111;height:27px}.acta-sign-label{text-align:center;font-size:8.5pt}.acta-copy{font-size:8pt;font-weight:700;padding:0 10px 6px}`;
+  w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Acta de entrega ${actaEsc(actaEntregaState.id||'')}</title><style>${css}</style></head><body><div class="acta-sheet">${htmlDoc}</div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);w.document.close();
+};
+
 window.abrirEntregaTecnica=async function(id){
   const row=(instalacionesRows||[]).find(x=>String(x.id)===String(id));
   if(!row){alert('No se encontró la instalación seleccionada.');return;}
@@ -5484,10 +5777,10 @@ function etPdfAddHeader(doc,pageNo,totalPages){
   doc.text('LIBERTY NETWORKS',28,18);
   doc.setFontSize(7.5);
   doc.setFont('helvetica','normal');
-  doc.text('ACTA DE ENTREGA Y PRUEBAS DEL SERVICIO',28,30);
+  doc.text('REPORTE DE PRUEBAS DEL SERVICIO',28,30);
   doc.setTextColor(100,116,139);
   doc.setFontSize(7);
-  doc.text('Instalaciones FO · Entrega técnica',W-28,18,{align:'right'});
+  doc.text('Instalaciones FO · Entregable técnico',W-28,18,{align:'right'});
   if(totalPages){
     doc.text('Página '+pageNo+' de '+totalPages,W-28,30,{align:'right'});
   }
@@ -5650,7 +5943,7 @@ window.generarPdfEntregaTecnica=async function(){
 
   const overlay=document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(3,10,22,.94);display:flex;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif';
-  overlay.innerHTML='<div style="text-align:center;padding:24px 34px;border:1px solid rgba(125,211,252,.35);border-radius:16px;background:#0b1931"><div style="font-size:18px;font-weight:900;margin-bottom:8px">Generando acta profesional...</div><div style="font-size:11px;color:#bfdbfe">Organizando resultados, fotografías y evidencias.</div></div>';
+  overlay.innerHTML='<div style="text-align:center;padding:24px 34px;border:1px solid rgba(125,211,252,.35);border-radius:16px;background:#0b1931"><div style="font-size:18px;font-weight:900;margin-bottom:8px">Generando reporte de pruebas...</div><div style="font-size:11px;color:#bfdbfe">Organizando resultados, fotografías y evidencias.</div></div>';
   document.body.appendChild(overlay);
 
   try{
@@ -5677,11 +5970,11 @@ window.generarPdfEntregaTecnica=async function(){
 
     let y=60;
 
-    // Portada / título
+    // Encabezado / título del reporte
     doc.setTextColor(7,31,56);
     doc.setFont('helvetica','bold');
     doc.setFontSize(20);
-    doc.text('Acta de entrega técnica',margin,y);
+    doc.text('Reporte de pruebas técnicas',margin,y);
     y+=18;
     doc.setFontSize(10);
     doc.setFont('helvetica','normal');
@@ -5817,22 +6110,13 @@ window.generarPdfEntregaTecnica=async function(){
         y+=159;
       }
     }
-
-    // Observaciones y firmas
-    y=etPdfEnsureSpace(doc,y,150);
-    y=etPdfSectionTitle(doc,'Cierre de la entrega',y);
+    // Observaciones finales del reporte. Este documento no es un acta y no requiere firmas.
+    y=etPdfEnsureSpace(doc,y,90);
+    y=etPdfSectionTitle(doc,'Observaciones finales',y);
     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30,41,59);
     const obsLines=doc.splitTextToSize(observaciones,W-margin*2);
     doc.text(obsLines,margin,y);
-    y+=Math.max(25,obsLines.length*10)+34;
-
-    const sigW=(W-margin*2-55)/2;
-    doc.setDrawColor(51,65,85);
-    doc.line(margin,y,margin+sigW,y);
-    doc.line(margin+sigW+55,y,W-margin,y);
-    doc.setFontSize(7);doc.setTextColor(71,85,105);
-    doc.text('Técnico responsable',margin+sigW/2,y+13,{align:'center'});
-    doc.text('Recibido por cliente',margin+sigW+55+sigW/2,y+13,{align:'center'});
+    y+=Math.max(25,obsLines.length*10)+12;
 
     // Encabezado/pie final con paginación correcta.
     const pages=doc.getNumberOfPages();
@@ -5842,9 +6126,9 @@ window.generarPdfEntregaTecnica=async function(){
       etPdfAddFooter(doc);
     }
 
-    const filename='ACTA_ENTREGA_'+etSafeName(r.id_cliente||r.cliente||'SERVICIO')+'.pdf';
+    const filename='REPORTE_PRUEBAS_'+etSafeName(r.id_cliente||r.cliente||'SERVICIO')+'.pdf';
     doc.save(filename);
-    etSetMsg('PDF profesional generado correctamente.','ok');
+    etSetMsg('Reporte PDF generado correctamente.','ok');
   }catch(err){
     console.error('Error generando PDF profesional:',err);
     etSetMsg('No fue posible generar el PDF: '+(err.message||err),'err');
@@ -5871,6 +6155,8 @@ window.generarPdfEntregaTecnica=async function(){
 
 </body>
 </html>
+
+
 
 
 
