@@ -368,6 +368,55 @@
 .acta-main .acta-field-fecha .acta-label{white-space:nowrap}
 .acta-main .acta-field-telefono{grid-template-columns:150px minmax(0,1fr)}
 .acta-main .acta-field-telefono .acta-label{white-space:nowrap}
+ 
+/* ===== Correo de solicitud de permisos: editor y vista previa independiente ===== */
+.install-permission-mail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 5px}
+#btnSolicitarPermisosInst{background:linear-gradient(110deg,#b45309,#d97706)!important;border:1px solid rgba(252,211,77,.38)!important;color:#fff!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:170px!important;max-width:100%!important;min-height:38px!important;padding:9px 16px!important;font-size:12px!important;line-height:1.2!important;border-radius:10px!important;font-weight:800!important;white-space:nowrap}
+.install-permission-mail-actions .hint{color:#cbd5e1;font-size:11px;line-height:1.4}
+#permisoCorreoModal{position:fixed;inset:0;z-index:200100;background:rgba(2,9,23,.87);padding:14px;display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+#permisoCorreoModal.visible{display:flex}
+#permisoCorreoModal .permit-dialog{width:min(1120px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(125,163,215,.28);border-radius:18px;background:#0b1932;box-shadow:0 22px 66px rgba(0,0,0,.55);color:#eef4ff;font-family:Arial,Helvetica,sans-serif;min-width:0}
+#permisoCorreoModal .permit-head{padding:15px 18px;border-bottom:1px solid rgba(125,163,215,.25);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0c223d;flex-shrink:0}
+#permisoCorreoModal .permit-head h3{margin:0 0 4px;font-size:18px;font-weight:900}
+#permisoCorreoModal .permit-head p{margin:0;color:#a7c0df;font-size:12px}
+#permisoCorreoModal button{width:auto;max-width:100%;min-width:0!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;white-space:normal;cursor:pointer}
+#permisoCorreoModal .permit-exit{border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#172a45;color:#fff;padding:7px 12px;font-size:20px;flex-shrink:0}
+#permisoCorreoModal .permit-scroll{overflow:auto;flex:1 1 auto;padding:16px 18px 20px;overscroll-behavior:contain;min-width:0}
+#permisoCorreoModal .permit-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 13px}
+#permisoCorreoModal .permit-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+#permisoCorreoModal .permit-field.span-2{grid-column:span 2}
+#permisoCorreoModal .permit-field.span-4{grid-column:span 4}
+#permisoCorreoModal label{font-size:12px;color:#c3d7f5;font-weight:700}
+#permisoCorreoModal input:not([type=checkbox]),#permisoCorreoModal textarea{display:block;width:100%;min-width:0;background:#101e37!important;border:1px solid rgba(125,163,215,.32)!important;border-radius:9px;color:#fff!important;font:13px Arial,Helvetica,sans-serif!important;padding:9px 11px!important;min-height:39px!important;box-sizing:border-box!important;text-align:left!important;margin:0!important}
+#permisoCorreoModal textarea{min-height:70px!important;resize:vertical}
+#permisoCorreoModal .permit-switch{display:flex;align-items:center;gap:8px;min-height:37px;background:rgba(255,255,255,.04);border:1px solid rgba(125,163,215,.22);border-radius:10px;padding:7px 11px;cursor:pointer;grid-column:span 2;font-size:12px!important}
+#permisoCorreoModal .permit-switch input{width:16px!important;height:16px!important;min-height:16px!important;flex:0 0 16px;margin:0!important}
+#permisoCorreoModal .permit-subtitle{margin:16px 0 9px;font-size:14px;color:#e9f4ff;font-weight:800}
+#permisoCorreoModal .permit-table-wrap{overflow-x:auto;border:1px solid rgba(125,163,215,.22);border-radius:10px}
+#permisoCorreoModal .permit-personal-table{min-width:710px;width:100%;border-collapse:collapse;table-layout:fixed}
+#permisoCorreoModal .permit-personal-table th,#permisoCorreoModal .permit-personal-table td{border-bottom:1px solid rgba(125,163,215,.18);padding:6px;vertical-align:middle}
+#permisoCorreoModal .permit-personal-table th{background:#182a46;font-size:11px;color:#cbe0fc;text-align:left}
+#permisoCorreoModal .permit-personal-table td input{min-height:32px!important;font-size:11px!important;padding:6px 7px!important}
+#permisoCorreoModal .permit-personal-table th:nth-child(1){width:46px}#permisoCorreoModal .permit-personal-table th:nth-child(2){width:29%}#permisoCorreoModal .permit-personal-table th:nth-child(3){width:17%}#permisoCorreoModal .permit-personal-table th:nth-child(4){width:18%}#permisoCorreoModal .permit-personal-table th:nth-child(5){width:15%}#permisoCorreoModal .permit-personal-table th:nth-child(6){width:12%}#permisoCorreoModal .permit-personal-table th:nth-child(7){width:42px}
+#permisoCorreoModal .permit-del{background:#5b222a;color:#fff;border:1px solid #88414c;border-radius:7px;font-size:16px;min-height:30px!important;width:30px!important;padding:0!important}
+#permisoCorreoModal .permit-add{padding:8px 12px;border-radius:9px;background:#1b3553;color:#fff;border:1px solid rgba(125,163,215,.3);margin:9px 0}
+#permisoCorreoModal .permit-info{font-size:11px;color:#a9bfd9;line-height:1.5;margin:7px 0}
+#permisoCorreoModal .permit-preview{background:#fff;color:#111;min-height:140px;border-radius:12px;padding:16px 18px;overflow:auto;border:1px solid #cbd5e1;line-height:1.4;font-size:13px;user-select:text}
+#permisoCorreoModal .permit-preview table{min-width:0!important;width:auto!important;max-width:100%;border-collapse:collapse!important}
+#permisoCorreoModal .permit-preview td,#permisoCorreoModal .permit-preview th{color:#151515!important}
+#permisoCorreoModal .permit-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;background:#0c223d;border-top:1px solid rgba(125,163,215,.25);flex-shrink:0}
+#permisoCorreoModal .permit-actions{display:flex;flex-wrap:wrap;gap:8px}
+#permisoCorreoModal .permit-action{border:1px solid rgba(125,163,215,.42);background:#1a3554;color:#fff;padding:10px 13px;border-radius:10px;font-size:12px;font-weight:800}
+#permisoCorreoModal .permit-action.primary{background:linear-gradient(110deg,#2563eb,#059669);border:0}
+#permisoCorreoModal .permit-status{font-size:11px;color:#b7d6ed;flex:1;line-height:1.5;min-width:180px}
+@media(max-width:700px){#permisoCorreoModal{padding:4px}#permisoCorreoModal .permit-dialog{max-height:calc(100dvh - 8px);border-radius:12px}#permisoCorreoModal .permit-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#permisoCorreoModal .permit-field.span-4{grid-column:span 2}#permisoCorreoModal .permit-field.span-2{grid-column:span 2}#permisoCorreoModal .permit-switch{grid-column:span 2}#permisoCorreoModal .permit-scroll{padding:10px}#permisoCorreoModal .permit-head{padding:11px}#permisoCorreoModal .permit-footer{padding:8px 10px}#permisoCorreoModal .permit-actions{width:100%}#permisoCorreoModal .permit-actions button{flex:1 1 140px}#permisoCorreoModal .permit-preview{padding:11px;font-size:12px}}
+
+  
+/* Importacion privada de listado de personal para correo */
+#permisoCorreoModal .permit-import-bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:8px 0 10px;font-size:11px;color:#c5dbf1}
+#permisoCorreoModal .permit-import-label{color:#fff;background:#1a3554;padding:10px 12px;border:1px solid rgba(125,163,215,.42);border-radius:9px;font-size:12px;cursor:pointer}
+#permisoCorreoModal .permit-import-bar input[type=file]{flex:1 1 200px;width:auto!important;max-width:310px;color:#c5dbf1!important;font-size:11px!important;padding:6px!important;min-height:32px!important}
+.install-permission-mail-actions .hint{max-width:380px}
 </style>
 
 <style>
@@ -1052,6 +1101,11 @@
             <div class="field"><label class="install-date-label">Fecha aprobación permisos</label><input type="date" name="fecha_aprobacion_permisos" onchange="calcularTiemposMuertosInstalacion()"></div>
             <div class="field"><label>Tiempo muerto permisos</label><input name="tiempo_muerto_permisos" readonly></div>
           </div>
+          <div class="install-permission-mail-actions">
+            <button type="button" id="btnSolicitarPermisosInst" onclick="abrirSolicitudPermisosInstalacion()">✉ Solicitar permisos</button>
+            
+            <span class="hint">Abre Outlook directamente con asunto y mensaje completos. Solo ajusta destinatarios, fecha tentativa y adjunta parafiscales.</span>
+          </div>
         </section>
 
         <section class="install-form-section closing">
@@ -1262,6 +1316,45 @@
       </div>
       <div id="formMsg" style="margin-top:10px;color:#86efac"></div>
     </form>
+  </div>
+</div>
+
+
+<!-- Editor independiente de correo de ingreso al cliente (no modifica la solicitud ni envía correos) -->
+<div id="permisoCorreoModal" role="presentation" aria-hidden="true" onclick="if(event.target===this)cerrarSolicitudPermisosInstalacion()">
+  <div class="permit-dialog" role="dialog" aria-modal="true" aria-labelledby="permisoCorreoTitulo">
+    <div class="permit-head">
+      <div><h3 id="permisoCorreoTitulo">Personal autorizado para solicitudes de permisos</h3><p>Listado fijo de personal para las solicitudes de permisos</p></div>
+      <button type="button" class="permit-exit" onclick="cerrarSolicitudPermisosInstalacion()" aria-label="Cerrar">×</button>
+    </div>
+    <div class="permit-scroll" oninput="actualizarVistaPermisosInstalacion()" onchange="actualizarVistaPermisosInstalacion()">
+      <div class="permit-fields">
+        <div class="permit-field span-2"><label for="permisoCorreoPara">Para</label><input type="text" id="permisoCorreoPara" placeholder="Destinatario(s) · completar antes de enviar"></div>
+        <div class="permit-field span-2"><label for="permisoCorreoCc">CC</label><input type="text" id="permisoCorreoCc" placeholder="Con copia (opcional)"></div>
+        <div class="permit-field span-4"><label for="permisoCorreoAsunto">Asunto</label><input id="permisoCorreoAsunto" type="text"></div>
+        <div class="permit-field span-2"><label for="permisoCorreoFechaIni">Fecha tentativa desde</label><input id="permisoCorreoFechaIni" type="date"></div>
+        <div class="permit-field span-2"><label for="permisoCorreoFechaFin">Fecha tentativa hasta</label><input id="permisoCorreoFechaFin" type="date"></div>
+        <label class="permit-switch"><input type="checkbox" id="permisoCorreoReagendamiento" onchange="cambiarModoCorreoPermisos()"><span>Es un reagendamiento (permisos anteriores no autorizados)</span></label>
+        <div class="permit-field span-4"><label for="permisoCorreoIntro">Texto de solicitud (puedes modificarlo)</label><textarea id="permisoCorreoIntro"></textarea></div>
+      </div>
+      <div class="permit-subtitle">Personal que ingresará a la sede</div>
+      <div class="permit-info">Para evitar publicar cédulas y teléfonos en GitHub, importa una vez tu archivo privado de personal (JSON) o diligencia las filas manualmente. Se conserva solo en este navegador y aparecerá automáticamente en cada correo.</div>
+      <div class="permit-import-bar"><label for="permisoCorreoArchivoPersonal" class="permit-import-label">Importar listado de personal (.json)</label><input id="permisoCorreoArchivoPersonal" aria-label="Seleccionar archivo JSON privado del personal" type="file" accept=".json,application/json" onchange="importarPersonalCorreoPermisos(this.files)"><span>Después pulsa <strong>Guardar personal</strong>.</span></div>
+      <div class="permit-table-wrap"><table class="permit-personal-table"><thead><tr><th>N.º</th><th>Nombre y apellido</th><th>N.º cédula</th><th>N.º celular</th><th>EPS</th><th>ARL</th><th></th></tr></thead><tbody id="permisoCorreoPersonalBody"></tbody></table></div>
+      <button type="button" class="permit-add" onclick="agregarPersonalCorreoPermisos()">+ Agregar persona</button>
+      <div class="permit-subtitle">Vista previa del correo</div>
+      <div id="permisoCorreoPreview" class="permit-preview"></div>
+      <p class="permit-info">La copia conserva la tabla y el resaltado de fechas. En Outlook pega el contenido con <b>Ctrl+V</b> y adjunta los parafiscales antes de enviarlo. El botón no envía correos.</p>
+    </div>
+    <div class="permit-footer">
+      <div id="permisoCorreoEstado" class="permit-status" role="status">Revisa las fechas y el listado del personal antes de abrir Outlook.</div>
+      <div class="permit-actions">
+        <button type="button" class="permit-action primary" onclick="guardarPersonalPredeterminadoPermisos()">Guardar personal</button>
+        <button type="button" class="permit-action" onclick="copiarCorreoPermisosConFormato()">Copiar correo con tabla</button>
+        <button type="button" class="permit-action primary" onclick="abrirOutlookCorreoPermisos()">Abrir Outlook</button>
+        <button type="button" class="permit-action" onclick="abrirOutlookCorreoPermisosTexto()">Outlook (texto)</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3080,6 +3173,341 @@ function getCurrentFormRowForEmail(){
     estado_radicacion_telefonica: el['estado_radicacion_telefonica']?.value || ''
   };
 }
+
+/* ----- Solicitud de permisos para ingreso del personal - correo con tabla ----- */
+let permisoCorreoContexto = {};
+function pmail(id){ return document.getElementById(id); }
+function permisoCorreoTextoIntro(reagendamiento){
+  return reagendamiento
+    ? 'Cordial saludo, relaciono agendamiento nuevamente ya que los permisos no estaban autorizados; solicito su amable colaboración en la gestión de permisos de ingreso a la sede del Cliente'
+    : 'Cordial saludo, solicito su amable colaboración en la gestión de permisos de ingreso a la sede del Cliente';
+}
+// Relación fija de personal facilitada por el usuario.
+// AVISO: no publicar este HTML con datos personales en un repositorio público.
+const PERMISO_PERSONAL_STORAGE_KEY='instalaciones_personal_permiso_v1'; // Compatibilidad con editor legado oculto
+const PERMISO_PERSONAL_FIJO=Object.freeze([
+  {
+    "nombre": "MANUEL ANTONIO GARZON MORENO",
+    "cedula": "17347857",
+    "celular": "3213386558",
+    "eps": "SANITAS",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "WILSON MEDINA VARGAS",
+    "cedula": "14259190",
+    "celular": "3225133921",
+    "eps": "SANITAS",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "ROGER HERNANDEZ BOGOTA",
+    "cedula": "17347684",
+    "celular": "3213386558",
+    "eps": "SALUD TOTAL",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "RIGOBERTO LADINO",
+    "cedula": "17332369",
+    "celular": "3209015029",
+    "eps": "SANITAS",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "YAMIT AVILEZ CHAMBO",
+    "cedula": "17774556",
+    "celular": "3224311080",
+    "eps": "FAMISANAR",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "ROSANA CONTRERAS TURIZO",
+    "cedula": "1102876207",
+    "celular": "3044884703",
+    "eps": "SALUD TOTAL",
+    "arl": "POSITIVA"
+  },
+  {
+    "nombre": "DIEGO ANDRES GARCIA CARDENAS",
+    "cedula": "1069434498",
+    "celular": "3108308023",
+    "eps": "FAMISANAR",
+    "arl": "SURA"
+  },
+  {
+    "nombre": "CAMILO ANDRES CARREÑO GONZALEZ",
+    "cedula": "1022956631",
+    "celular": "3057042610",
+    "eps": "SANITAS",
+    "arl": "SURA"
+  }
+]);
+function cargarPersonalPredeterminadoPermisos(){
+  return PERMISO_PERSONAL_FIJO.map(p=>({...p}));
+}
+async function importarPersonalCorreoPermisos(archivos){
+  const archivo=archivos?.[0];
+  if(!archivo) return;
+  const estado=pmail('permisoCorreoEstado');
+  try{
+    if(archivo.size>150000)throw new Error('El archivo de personal es demasiado grande (máximo 150 KB).');
+    const cargado=JSON.parse(await archivo.text());
+    const raw=Array.isArray(cargado)?cargado:cargado?.personal;
+    if(!Array.isArray(raw)||!raw.length)throw new Error('El archivo debe contener un arreglo de personas.');
+    if(raw.length>30)throw new Error('Máximo 30 personas por solicitud.');
+    const campos=['nombre','cedula','celular','eps','arl'];
+    const normalizadas=raw.map(persona=>Object.fromEntries(campos.map(k=>[k,String(persona?.[k]??'').trim()])))
+      .filter(persona=>Object.values(persona).some(Boolean));
+    if(!normalizadas.length)throw new Error('El listado está vacío.');
+    const tbody=pmail('permisoCorreoPersonalBody');
+    tbody.replaceChildren();
+    normalizadas.forEach(persona=>{
+      agregarPersonalCorreoPermisos(false);
+      const tr=tbody.lastElementChild;
+      campos.forEach(k=>{const input=tr.querySelector(`[data-campo="${k}"]`);if(input)input.value=persona[k];});
+    });
+    actualizarVistaPermisosInstalacion();
+    estado.textContent=`${normalizadas.length} personas cargadas. Pulsa «Guardar personal» para conservar el listado en este navegador.`;
+    archivo && (pmail('permisoCorreoArchivoPersonal').value='');
+  }catch(e){
+    if(estado)estado.textContent='No se pudo importar: '+(e?.message||e);
+  }
+}
+function guardarPersonalPredeterminadoPermisos(){
+  const lista=datosPersonalCorreoPermisos();
+  try{
+    localStorage.setItem(PERMISO_PERSONAL_STORAGE_KEY,JSON.stringify(lista));
+    pmail('permisoCorreoEstado').textContent=`Personal guardado en este navegador (${lista.length} registro(s)). Ya puedes pulsar Solicitar permisos para abrir Outlook directamente.`;
+    cerrarSolicitudPermisosInstalacion();
+  }catch(err){
+    pmail('permisoCorreoEstado').textContent='No se pudo guardar el personal en este navegador. Revisa las restricciones de almacenamiento.';
+  }
+}
+function construirAsuntoSolicitudPermisosInstalacion(row){
+  const partes=['SOLICITUD PERMISOS PARA INSTALACION',row.cliente||'CLIENTE POR DEFINIR',row.id_cliente||'',row.id_tarea||row.id_cambio||''];
+  return partes.filter(Boolean).join(' ');
+}
+function construirCuerpoSolicitudPermisosOutlook(row, personal=cargarPersonalPredeterminadoPermisos()){
+  const nombre=[row.cliente,row.id_cliente,row.id_tarea||row.id_cambio].filter(Boolean).join(' ').trim()||'CLIENTE POR DEFINIR';
+  const dir=row.direccion||'DIRECCIÓN POR CONFIRMAR';
+  const lineas=[
+    'Buenos días','',
+    `Cordial saludo, solicito su amable colaboración en la gestión de permisos de ingreso a la sede del Cliente ${nombre}, ubicado en ${dir}, con el fin de realizar la instalación del servicio.`,
+    '', 'Fecha tentativa: [ACTUALIZAR FECHA TENTATIVA]', '',
+    'Por favor confirmar persona de contacto en sitio y horarios de labores en sitio, confirmar permisos en lo posible 24 horas antes de la actividad.',
+    '', 'Se debe tener en sitio ya instalado un punto de energía activo para conectar la electrónica de Liberty y tener permisos mínimo por 3 días en sede en caso de prolongarse las actividades.',
+    '', 'Relaciono el personal y adjunto los parafiscales:', ''
+  ];
+  if(personal.length){
+    lineas.push('N°  | NOMBRE Y APELLIDO | N° CÉDULA | N° CELULAR | EPS | ARL');
+    personal.forEach((p,i)=>lineas.push(`${i+1} | ${p.nombre} | ${p.cedula} | ${p.celular} | ${p.eps} | ${p.arl}`));
+  }else{
+    lineas.push('[LISTADO DE PERSONAL PENDIENTE POR CONFIGURAR]');
+  }
+  return lineas.join('\n');
+}
+function construirHtmlSolicitudPermisosOutlook(row, personal=cargarPersonalPredeterminadoPermisos()){
+  const nombre=[row.cliente,row.id_cliente,row.id_tarea||row.id_cambio].filter(Boolean).join(' ').trim()||'CLIENTE POR DEFINIR';
+  const dir=row.direccion||'DIRECCIÓN POR CONFIRMAR';
+  const escP=v=>esc(String(v??''));
+  const filas=personal.map((p,i)=>`<tr>${[i+1,p.nombre,p.cedula,p.celular,p.eps,p.arl].map((v,j)=>`<td style="border:1px solid #9ca3af;padding:5px 7px;text-align:${j===0?'center':'left'};font:12px Arial,sans-serif;">${escP(v)||'&nbsp;'}</td>`).join('')}</tr>`).join('');
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#171717;background:#fff;">
+    <p>Buenos días</p>
+    <p>Cordial saludo, solicito su amable colaboración en la gestión de permisos de ingreso a la sede del Cliente <strong>${escP(nombre)}, ${escP(dir)}</strong>, con el fin de realizar la instalación del servicio.</p>
+    <p style="margin-top:17px;">Fecha tentativa: <strong style="background:#fff69b;padding:2px 4px;">[ACTUALIZAR FECHA TENTATIVA]</strong></p>
+    <p><strong>Por favor confirmar persona de contacto en sitio y horarios de labores en sitio, confirmar permisos en lo posible 24 horas antes de la actividad.</strong></p>
+    <p><strong>Se debe tener en sitio ya instalado un punto de energía activo para conectar la electrónica de Liberty y tener permisos mínimo por 3 días en sede en caso de prolongarse las actividades.</strong></p>
+    <p>Relaciono el personal y adjunto los parafiscales:</p>
+    <table style="border-collapse:collapse;border-spacing:0;font-family:Arial,sans-serif;margin-top:12px;font-size:12px;">
+      <thead><tr>${['N.º','NOMBRE Y APELLIDO','N.º CÉDULA','N.º CELULAR','EPS','ARL'].map(t=>`<th style="border:1px solid #7f9475;padding:6px 7px;background:#d8efcd;color:#111;">${escP(t)}</th>`).join('')}</tr></thead>
+      <tbody>${filas}</tbody>
+    </table></div>`;
+}
+function copiarCorreoPermisosDirectoConFormato(row,personal){
+  const html=construirHtmlSolicitudPermisosOutlook(row,personal);
+  const plain=construirCuerpoSolicitudPermisosOutlook(row,personal);
+  try{
+    if(navigator.clipboard?.write && typeof ClipboardItem!=='undefined'){
+      const item=new ClipboardItem({
+        'text/html':new Blob([html],{type:'text/html'}),
+        'text/plain':new Blob([plain],{type:'text/plain'})
+      });
+      navigator.clipboard.write([item]).catch(e=>console.warn('No fue posible copiar correo con formato:',e));
+    }
+  }catch(e){console.warn('Portapapeles no disponible:',e);}
+}
+function abrirSolicitudPermisosInstalacion(){
+  const row=getCurrentFormRowForEmail();
+  const personal=cargarPersonalPredeterminadoPermisos();
+  const subject=construirAsuntoSolicitudPermisosInstalacion(row);
+  const body=construirCuerpoSolicitudPermisosOutlook(row,personal);
+  const url=buildOutlookComposeUrl({to:'',cc:'',subject,body});
+  // Copia el mismo correo con una tabla HTML por si se requieren bordes en Outlook.
+  copiarCorreoPermisosDirectoConFormato(row,personal);
+  const ventana=window.open(url,'_blank');
+  if(!ventana)window.location.href=url;
+}
+function configurarSolicitudPermisosInstalacion(){
+  const row=getCurrentFormRowForEmail();
+  const el=document.getElementById('instalacionForm')?.elements;
+  permisoCorreoContexto=row;
+  pmail('permisoCorreoAsunto').value=construirAsuntoSolicitudPermisosInstalacion(row);
+  pmail('permisoCorreoPara').value='';
+  pmail('permisoCorreoCc').value='';
+  pmail('permisoCorreoFechaIni').value=el?.['fecha_agendamiento_pe']?.value||'';
+  pmail('permisoCorreoFechaFin').value=el?.['fecha_agendamiento_pi']?.value||'';
+  pmail('permisoCorreoReagendamiento').checked=false;
+  pmail('permisoCorreoIntro').value=permisoCorreoTextoIntro(false);
+  pmail('permisoCorreoPersonalBody').innerHTML='';
+  const guardado=cargarPersonalPredeterminadoPermisos();
+  if(guardado.length){
+    guardado.forEach(p=>{
+      agregarPersonalCorreoPermisos(false);
+      const tr=pmail('permisoCorreoPersonalBody').lastElementChild;
+      for(const k of ['nombre','cedula','celular','eps','arl']){
+        const input=tr.querySelector(`[data-campo="${k}"]`);
+        if(input)input.value=p[k]||'';
+      }
+    });
+  }else{
+    agregarPersonalCorreoPermisos(false);
+  }
+  actualizarVistaPermisosInstalacion();
+  pmail('permisoCorreoEstado').textContent='Importa o actualiza el listado del personal y pulsa «Guardar personal». Después, «Solicitar permisos» abrirá Outlook con todas las personas.';
+  const modal=pmail('permisoCorreoModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
+}
+function cerrarSolicitudPermisosInstalacion(){
+  const modal=pmail('permisoCorreoModal');
+  modal?.classList.remove('visible');modal?.setAttribute('aria-hidden','true');
+}
+function cambiarModoCorreoPermisos(){
+  pmail('permisoCorreoIntro').value=permisoCorreoTextoIntro(pmail('permisoCorreoReagendamiento').checked);
+  actualizarVistaPermisosInstalacion();
+}
+function agregarPersonalCorreoPermisos(repaint=true){
+  const tbody=pmail('permisoCorreoPersonalBody');if(!tbody)return;
+  if(tbody.children.length>=30){pmail('permisoCorreoEstado').textContent='Se permiten hasta 30 personas por correo.';return;}
+  const n=tbody.children.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="permit-pos">${n}</td>
+  <td><input aria-label="Nombre y apellido ${n}" data-campo="nombre" autocomplete="off"></td>
+  <td><input aria-label="Cédula ${n}" data-campo="cedula" autocomplete="off"></td>
+  <td><input aria-label="Celular ${n}" data-campo="celular" autocomplete="off"></td>
+  <td><input aria-label="EPS ${n}" data-campo="eps" autocomplete="off"></td>
+  <td><input aria-label="ARL ${n}" data-campo="arl" autocomplete="off"></td>
+  <td><button type="button" class="permit-del" aria-label="Eliminar persona ${n}" onclick="eliminarPersonalCorreoPermisos(this)">×</button></td>`;
+  tbody.appendChild(tr);
+  if(repaint) actualizarVistaPermisosInstalacion();
+}
+function eliminarPersonalCorreoPermisos(btn){
+  btn.closest('tr')?.remove();
+  Array.from(pmail('permisoCorreoPersonalBody').rows).forEach((tr,i)=>{tr.querySelector('.permit-pos').textContent=i+1;});
+  actualizarVistaPermisosInstalacion();
+}
+function datosPersonalCorreoPermisos(){
+  return Array.from(pmail('permisoCorreoPersonalBody')?.rows||[])
+    .map(tr=>Object.fromEntries(['nombre','cedula','celular','eps','arl'].map(k=>[k,tr.querySelector(`[data-campo="${k}"]`)?.value.trim()||''])))
+    .filter(p=>Object.values(p).some(Boolean));
+}
+function formatFechaPermiso(fecha){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha||''))return '';
+  const d=new Date(fecha+'T12:00:00');
+  return isNaN(d)?'':d.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+}
+function textoFechaTentativaCorreo(){
+  const a=pmail('permisoCorreoFechaIni')?.value||'';
+  const b=pmail('permisoCorreoFechaFin')?.value||'';
+  if(!a&&!b)return 'POR CONFIRMAR';
+  if(!a||!b)return formatFechaPermiso(a||b);
+  if(b<a)return 'REVISAR FECHAS: fin anterior al inicio';
+  if(a===b)return formatFechaPermiso(a);
+  if(a.slice(0,7)===b.slice(0,7)){
+    return `${Number(a.slice(8,10))} al ${formatFechaPermiso(b)}`;
+  }
+  return `${formatFechaPermiso(a)} al ${formatFechaPermiso(b)}`;
+}
+function construirCorreoPermisosInstalacion(){
+  const row=permisoCorreoContexto;
+  const subject=pmail('permisoCorreoAsunto')?.value.trim()||'Solicitud de permisos para instalación';
+  const personal=datosPersonalCorreoPermisos();
+  const fecha=textoFechaTentativaCorreo();
+  const nombre=[row.cliente,row.id_cliente,row.id_tarea||row.id_cambio]
+    .filter(Boolean).join(' ').trim()||'CLIENTE POR DEFINIR';
+  const dir=row.direccion||'DIRECCIÓN POR CONFIRMAR';
+  const intro=(pmail('permisoCorreoIntro')?.value||permisoCorreoTextoIntro(false)).trim();
+  const par1=`${intro} ${nombre}, ubicado en ${dir}, con el fin de realizar la instalación del servicio.`;
+  const aviso='Por favor confirmar persona de contacto en sitio y horarios de labores en sitio, confirmar permisos en lo posible 24 horas antes de la actividad.';
+  const energia='Se debe tener en sitio ya instalado un punto de energía activo para conectar la electrónica de Liberty y tener permisos mínimo por 3 días en sede en caso de prolongarse las actividades.';
+  const escP=v=>esc(String(v||''));
+  const rows=personal.map((p,i)=>`<tr>${[i+1,p.nombre,p.cedula,p.celular,p.eps,p.arl].map((v,j)=>`<td style="border:1px solid #8a8a8a;padding:5px 7px;text-align:${j===0?'center':'left'};font-size:11px;">${escP(v)||'&nbsp;'}</td>`).join('')}</tr>`).join('');
+  const tabla=personal.length ? `
+  <table style="border-collapse:collapse;font-family:Arial,sans-serif;margin-top:12px;margin-bottom:12px;max-width:100%;font-size:11px;">
+    <thead><tr>${['N.º','NOMBRE Y APELLIDO','N.º CÉDULA','N.º CELULAR','EPS','ARL'].map(t=>`<th style="border:1px solid #6d8067;padding:6px 7px;background-color:#d8efcd;color:#151515;font-size:11px;">${t}</th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>` : '<p style="color:#9a3412;font-style:italic">[Pendiente: relacionar personal que ingresará a la sede]</p>';
+  const emailHtml=`<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#111;background:#fff">
+  <p>Buenos días</p><p>${escP(intro)} <strong>${escP(nombre)}, ${escP(dir)}</strong>, con el fin de realizar la instalación del servicio.</p>
+  <p style="margin-top:18px">Fecha tentativa: <strong style="background-color:#fff58b;padding:2px 4px">${escP(fecha)}</strong></p>
+  <p style="margin-top:18px"><strong>${escP(aviso)}</strong></p>
+  <p><strong>${escP(energia)}</strong></p>
+  <p style="margin-top:18px">Relaciono el personal y adjunto los parafiscales:</p>${tabla}</div>`;
+  const plain=[
+    'Buenos días','',par1,'',`Fecha tentativa: ${fecha}`,'',aviso,'',energia,'',
+    'Relaciono el personal y adjunto los parafiscales:','',
+    'N.º\tNOMBRE Y APELLIDO\tN.º CÉDULA\tN.º CELULAR\tEPS\tARL',
+    ...personal.map((p,i)=>[i+1,p.nombre,p.cedula,p.celular,p.eps,p.arl].join('\t')),
+    personal.length?'':'[Pendiente: relacionar personal que ingresará a la sede]'
+  ].filter((s,i)=>s!==undefined).join('\n');
+  return {subject,html:emailHtml,plain,personalCount:personal.length};
+}
+function actualizarVistaPermisosInstalacion(){
+  const target=pmail('permisoCorreoPreview');if(!target)return;
+  target.innerHTML=construirCorreoPermisosInstalacion().html;
+}
+async function copiarCorreoPermisosConFormato(){
+  const data=construirCorreoPermisosInstalacion();
+  const estado=pmail('permisoCorreoEstado');
+  try{
+    if(navigator.clipboard?.write && typeof ClipboardItem!=='undefined'){
+      const htmlBlob=new Blob([data.html],{type:'text/html'});
+      const textBlob=new Blob([data.plain],{type:'text/plain'});
+      await navigator.clipboard.write([new ClipboardItem({'text/html':htmlBlob,'text/plain':textBlob})]);
+      estado.textContent='Correo copiado con tabla y formato. En Outlook presiona Ctrl+V.';
+      return true;
+    }
+    const holder=document.createElement('div');
+    holder.innerHTML=data.html;holder.style.cssText='position:fixed;left:-9999px;top:0;color:#111;background:#fff';
+    document.body.appendChild(holder);const range=document.createRange();range.selectNodeContents(holder);
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    const ok=document.execCommand('copy');sel.removeAllRanges();holder.remove();
+    if(ok){estado.textContent='Correo copiado. Pégalo en Outlook con Ctrl+V.';return true;}
+    throw new Error('No se pudo usar el portapapeles');
+  }catch(err){
+    estado.textContent='El navegador no permitió copiar automáticamente. Selecciona el texto de la vista previa y cópialo con Ctrl+C, o usa Outlook (texto).';
+    return false;
+  }
+}
+function abrirOutlookCorreoPermisos(){
+  const data=construirCorreoPermisosInstalacion();
+  const to=pmail('permisoCorreoPara').value.trim();const cc=pmail('permisoCorreoCc').value.trim();
+  // Abrir sin cuerpo: el contenido con formato se pega con Ctrl+V.
+  const url=buildOutlookComposeUrl({to,cc,subject:data.subject,body:''});
+  const w=window.open(url,'_blank');
+  pmail('permisoCorreoEstado').textContent=w?'Outlook abierto. Copia el contenido con el botón anterior y pégalo en el cuerpo del correo. Adjunta los parafiscales.':'Permite ventanas emergentes para abrir Outlook.';
+}
+function abrirOutlookCorreoPermisosTexto(){
+  const data=construirCorreoPermisosInstalacion();
+  const to=pmail('permisoCorreoPara').value.trim();const cc=pmail('permisoCorreoCc').value.trim();
+  const w=window.open(buildOutlookComposeUrl({to,cc,subject:data.subject,body:data.plain}),'_blank');
+  pmail('permisoCorreoEstado').textContent=w?'Outlook abierto con el correo en texto plano. La tabla no conservará sus bordes; para ello usa Copiar correo con tabla.':'Permite ventanas emergentes para abrir Outlook.';
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape' && pmail('permisoCorreoModal')?.classList.contains('visible')){
+    ev.stopPropagation(); cerrarSolicitudPermisosInstalacion();
+  }
+});
+
 function redactarCorreoRadicacionEmsa(){
   const row = getCurrentFormRowForEmail();
   const idCliente = row.id_cliente || 'ID_CLIENTE';
@@ -6155,6 +6583,8 @@ window.generarPdfEntregaTecnica=async function(){
 
 </body>
 </html>
+
+
 
 
 
