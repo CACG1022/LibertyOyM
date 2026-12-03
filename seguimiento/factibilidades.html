@@ -132,6 +132,7 @@
     .form-section.materiales{border-color:rgba(45,212,191,.35);background:linear-gradient(180deg,rgba(20,184,166,.10),rgba(255,255,255,.012))}
     .form-section.materiales .section-title:before{background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.12)}
     .materiales .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.material-extra{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) auto;gap:12px;align-items:end;margin:8px 0}.material-extra .field{margin:0}.material-extra button{min-height:42px;color:#fecaca}.materiales input:invalid:not(:placeholder-shown){border-color:#f87171}.material-note{margin:0 0 14px}.materiales .small-btn.add-material{color:#99f6e4;border-color:rgba(45,212,191,.4);margin-top:8px}.materiales label .required-mark{color:#fbbf24}.materiales h4{margin:18px 0 8px;color:#99f6e4}@media(max-width:700px){.materiales .grid{grid-template-columns:1fr 1fr}.material-extra{grid-template-columns:1fr 100px auto}}
+    .technical-required{color:#fbbf24}.tecnica input[required]:invalid,.tecnica select[required]:invalid{border-color:#f59e0b}.tecnica .technical-required[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -167,17 +168,17 @@
       </div>
 
       <div class="form-section tecnica">
-        <div class="section-title">Información técnica de viabilidad</div>
+        <div class="section-title">Información técnica de viabilidad</div><p class="muted-note" id="tecnicaNota" role="status">Los campos técnicos indicados serán obligatorios para ENTREGADA o APROBADA.</p>
         <div class="grid">
           <div class="field"><label>Capacidad</label><input name="capacidad"></div>
-          <div class="field"><label>Tipo fibra</label>
+          <div class="field"><label>Tipo fibra <span class="technical-required" hidden aria-hidden="true">*</span></label>
             <select name="tipo_fibra">
               <option value="">Seleccionar</option>
               <option>4H</option><option>12H</option><option>24H</option><option>48H</option><option>96H</option><option>N/A</option>
             </select>
           </div>
-          <div class="field"><label>FO Externa</label><input name="fo_externa"></div>
-          <div class="field"><label>FO Interna</label><input name="fo_interna"></div>
+          <div class="field"><label>FO Externa <span class="technical-required" hidden aria-hidden="true">*</span></label><input name="fo_externa" placeholder="0 si no aplica"></div>
+          <div class="field"><label>FO Interna <span class="technical-required" hidden aria-hidden="true">*</span></label><input name="fo_interna" placeholder="0 si no aplica"></div>
           <div class="field"><label>Estado viabilidad planta externa</label>
             <select name="estado_viabilidad_planta_externa">
               <option>PENDIENTE</option><option>VIABLE</option><option>EN_GESTION</option><option>COMPLETA</option><option>NO_VIABLE</option><option>N/A</option>
@@ -188,8 +189,9 @@
               <option>PENDIENTE</option><option>VIABLE</option><option>EN_GESTION</option><option>COMPLETA</option><option>NO_VIABLE</option><option>N/A</option>
             </select>
           </div>
-          <div class="field"><label for="punto_acceso">Punto de acceso</label><select name="punto_acceso" id="punto_acceso"><option value="">Seleccionar</option><option value="Empalme">Empalme</option><option value="NAP">NAP</option><option value="Reserva existente">Reserva existente</option></select></div>
-          <div class="field"><label for="coordenadas_empalme">Coordenadas del punto de acceso</label><input id="coordenadas_empalme" name="coordenadas_empalme" placeholder="4.128976 -73.624555" autocomplete="off"><div class="muted-note" style="margin-top:5px">Latitud y longitud decimal, separadas por espacio.</div></div>
+          <div class="field"><label for="punto_acceso">Punto de acceso <span class="technical-required" hidden aria-hidden="true">*</span></label><select name="punto_acceso" id="punto_acceso"><option value="">Seleccionar</option><option value="Empalme">Empalme</option><option value="NAP">NAP</option><option value="Reserva existente">Reserva existente</option></select></div>
+          <div class="field"><label for="id_punto_acceso">ID de punto de acceso</label><input id="id_punto_acceso" name="id_punto_acceso" type="text" placeholder="EJE: FOC-00088" autocomplete="off"><div class="muted-note" style="margin-top:6px">Opcional</div></div>
+          <div class="field"><label for="coordenadas_empalme">Coordenadas del punto de acceso <span class="technical-required" hidden aria-hidden="true">*</span></label><input id="coordenadas_empalme" name="coordenadas_empalme" placeholder="4.128976 -73.624555" autocomplete="off"><div class="muted-note" style="margin-top:5px">Latitud y longitud decimal, separadas por espacio.</div></div>
         </div>
       </div>
 
@@ -2014,11 +2016,19 @@ function aplicarCartera(){if(!carteraPendiente?.propuestas)return;const el=docum
  for(const p of seleccion.filter(p=>p.campo!=='extra'))el[p.campo].value=p.valor;
  for(const p of seleccion.filter(p=>p.campo==='extra')){const f=[...document.querySelectorAll('#materialesAdicionales .material-extra')].find(f=>normalizarCartera(f.querySelector('.extra-nombre').value)===normalizarCartera(p.etiqueta));if(f)f.querySelector('.extra-cantidad').value=p.valor;else agregarMaterialAdicional({nombre:p.etiqueta,cantidad:p.valor});}limpiarCartera();document.getElementById('carteraMsg').textContent=seleccion.length+' datos aplicados al formulario. Revisa y guarda la solicitud.';actualizarRequisitosMateriales();}
 
+const CAMPOS_TECNICOS_CIERRE = [["tipo_fibra", "Tipo fibra"], ["fo_externa", "FO Externa"], ["fo_interna", "FO Interna"], ["punto_acceso", "Punto de acceso"], ["coordenadas_empalme", "Coordenadas del punto de acceso"]];
 function cierreRequiereMateriales(estado){return ['ENTREGADA','APROBADA','APROBADO'].includes(String(estado || '').trim().toUpperCase());}
 function actualizarRequisitosMateriales(){
   const el=document.getElementById('factibilidadForm').elements;
   const requerido=cierreRequiereMateriales(el.estado_general.value);
   CAMPOS_MATERIALES_FACT.forEach(([k])=>{el[k].required=requerido;});
+  CAMPOS_TECNICOS_CIERRE.forEach(([k])=>{
+    el[k].required=requerido;
+    const marca=el[k].closest('.field').querySelector('.technical-required');
+    if(marca) marca.hidden=!requerido;
+  });
+  document.getElementById('tecnicaNota').textContent=requerido?'Para cerrar, completa tipo de fibra, FO externa, FO interna, punto de acceso y coordenadas. Usa 0 en FO si no aplica. El ID de acceso sigue siendo opcional.':'Tipo de fibra, FO externa, FO interna, punto de acceso y coordenadas son obligatorios solo para ENTREGADA o APROBADA.';
+
   document.getElementById('materialesNota').textContent=requerido?'Para guardar este estado, completa las seis cantidades. Registra 0 cuando no aplique.':'Diligencia las cantidades. Si no se requiere un material, registra 0. Obligatorio para ENTREGADA o APROBADA.';
 }
 function agregarMaterialAdicional(item={}){
@@ -2035,12 +2045,18 @@ function cargarMaterialesAdicionales(items){
 }
 function obtenerMaterialesFactibilidad(form){
   const el=form.elements, datos={};
+  if(cierreRequiereMateriales(el.estado_general.value)){
+    const faltantes=CAMPOS_TECNICOS_CIERRE.filter(([k])=>!String(el[k].value || '').trim());
+    if(faltantes.length) throw new Error('Completa los campos técnicos obligatorios: '+faltantes.map(([,label])=>label).join(', ')+'.');
+  }
+
   const coord=el.coordenadas_empalme.value.trim().replace(/\s+/g,' ');
   if(coord){
     const partes=coord.match(/^([+-]?\d+\.\d+) ([+-]?\d+\.\d+)$/);
     if(!partes || Math.abs(Number(partes[1]))>90 || Math.abs(Number(partes[2]))>180) throw new Error('Coordenadas inválidas. Usa latitud y longitud decimal separadas por espacio, ej. 4.128976 -73.624555.');
   }
   datos.punto_acceso=el.punto_acceso.value || null;
+  datos.id_punto_acceso=el.id_punto_acceso.value.trim() || null;
   datos.coordenadas_empalme=coord || null;
   for(const [k,label] of CAMPOS_MATERIALES_FACT){
     const raw=el[k].value;
@@ -2063,7 +2079,7 @@ function obtenerMaterialesFactibilidad(form){
 }
 function detalleMaterialesFactibilidad(row){
   const card=(label,value)=>`<div class="detail-card"><div class="detail-title">${esc(label)}</div><div class="detail-value">${esc(value ?? 'Sin diligenciar')}</div></div>`;
-  return card('Punto de acceso',row.punto_acceso)+card('Coordenadas del punto de acceso',row.coordenadas_empalme)+CAMPOS_MATERIALES_FACT.map(([k,label])=>card(label,row[k])).join('')+card('Materiales adicionales',Array.isArray(row.materiales_adicionales)&&row.materiales_adicionales.length?row.materiales_adicionales.map(x=>`${x.nombre}: ${x.cantidad}`).join('\n'):'Sin materiales adicionales');
+  return card('Punto de acceso',row.punto_acceso)+card('ID de punto de acceso',row.id_punto_acceso)+card('Coordenadas del punto de acceso',row.coordenadas_empalme)+CAMPOS_MATERIALES_FACT.map(([k,label])=>card(label,row[k])).join('')+card('Materiales adicionales',Array.isArray(row.materiales_adicionales)&&row.materiales_adicionales.length?row.materiales_adicionales.map(x=>`${x.nombre}: ${x.cantidad}`).join('\n'):'Sin materiales adicionales');
 }
 document.querySelector('#factibilidadForm [name="estado_general"]').addEventListener('change',actualizarRequisitosMateriales);
 
@@ -2395,6 +2411,7 @@ loadFactibilidades();
 
 </body>
 </html>
+
 
 
 
