@@ -1176,6 +1176,7 @@
       <div class="check-row">
         <label class="check-item"><input type="checkbox" name="alistamiento_material"> Alistamiento de material</label>
         <label class="check-item"><input type="checkbox" name="enrutamiento_solicitado"> Enrutamiento solicitado</label>
+        <button type="button" class="small-btn" style="border-color:#38bdf8;color:#bae6fd;width:auto" onclick="abrirSolicitudEnrutamiento()">Ver solicitud de enrutamiento</button>
         <label class="check-item"><input type="checkbox" name="enrutamiento_aprobado"> Enrutamiento aprobado</label>
         <label class="check-item"><input type="checkbox" name="agenda_aprovisionamiento"> Agenda de aprovisionamiento</label>
         <label class="check-item"><input type="checkbox" name="checklist_radicacion_emsa" onchange="toggleRadicacionEmsaSection()"> Radicación EMSA</label>
@@ -6581,8 +6582,84 @@ window.generarPdfEntregaTecnica=async function(){
   </div>
 </div>
 
+<style>
+#routingRequestDialog{width:min(700px,calc(100% - 24px));max-height:90vh;overflow:auto;background:#0b1932;color:#eef4ff;border:1px solid #365477;border-radius:18px;padding:22px;box-shadow:0 20px 80px #0008;font:14px Arial,sans-serif}#routingRequestDialog::backdrop{background:#020617b8;backdrop-filter:blur(3px)}#routingRequestDialog .routing-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#routingRequestDialog label{display:block;font-size:12px;color:#bfdbfe;margin:10px 0 5px}#routingRequestDialog input,#routingRequestDialog select,#routingRequestDialog textarea{width:100%;box-sizing:border-box;background:#101e37;color:#fff;border:1px solid #365477;border-radius:9px;padding:10px;font:inherit}#routingRequestDialog textarea{min-height:280px;resize:vertical;line-height:1.5}#routingRequestDialog button{width:auto!important;min-width:0!important}#routingRequestDialog .routing-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}@media(max-width:600px){#routingRequestDialog .routing-grid{grid-template-columns:1fr}#routingRequestDialog{padding:14px}}
+</style>
+<dialog id="routingRequestDialog" aria-labelledby="routingTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 id="routingTitle" style="margin:0">Solicitud de enrutamiento</h3><button id="routingClose" class="close-btn" type="button" aria-label="Cerrar">✕</button></div><p class="muted-note">Identificación de Instalaciones · Datos técnicos de Factibilidades</p><label for="routingSource">Factibilidad relacionada</label><select id="routingSource"></select><p id="routingStatus" role="status" class="muted-note"></p><div class="routing-grid"><div><label for="routingCity">Ciudad</label><input id="routingCity"></div><div><label for="routingNode">Nodo de salida</label><input id="routingNode" value="NODO 7 Agosto Villavicencio" readonly></div></div><p id="routingMissing" style="color:#fbbf24;font-size:12px" role="status"></p><label for="routingText">Mensaje listo para copiar (editable)</label><textarea id="routingText"></textarea><div class="routing-actions"><span id="routingCopyStatus" role="status" style="color:#86efac;align-self:center;font-size:12px"></span><button id="routingCopy" type="button" class="btn">Copiar mensaje</button></div></dialog>
+<script>(() => {
+ const $=id=>document.getElementById(id);
+ const clean=v=>String(v??'').trim();
+ const norm=v=>clean(v).toUpperCase();
+ const sameId=(a,b)=>norm(a).replace(/\s+/g,'')===norm(b).replace(/\s+/g,'');
+ const pattern=v=>'%'+clean(v).replace(/[\\%_]/g,c=>'\\'+c)+'%';
+ const missing='[Por confirmar]';
+ let candidates=[], current={}, request=0;
+ const dialog=$('routingRequestDialog');
+ function fiber(v){const s=clean(v);const m=s.match(/^(\d+)\s*(?:H|HILOS?)$/i);return m?`${m[1]} hilos`:s||missing;}
+ function render(){
+   const f=$('routingSource').value===''?{}:(candidates[Number($('routingSource').value)]||{});
+   const city=clean($('routingCity').value)||missing, node=clean($('routingNode').value)||missing;
+   const addr=current.direccion||missing;
+   const header=`${current.cliente||missing} / ${addr} / ${city} / ${current.id_cliente||missing} - ${current.id_tarea||missing}`;
+   const point=[clean(f.punto_acceso)||missing,clean(f.id_punto_acceso)||'[ID por confirmar]'].join(' ');
+   const coords=clean(f.coordenadas_empalme)||missing;
+   const cable=fiber(f.tipo_fibra);
+   $('routingText').value=`Buenas tardes por favor asignar enrutamiento al cliente:\n${header}\n\n1. Se va a ingresar última milla de cliente a ${point} con coordenadas (${coords}); se va a utilizar cable de ${cable}.\n\n2. Fibra de ${cable}.\n\n3. Dirección del cliente: ${addr}\n\n4. El cliente sale del ${node}.`;
+   $('routingMissing').textContent=[!current.cliente&&'cliente',!current.direccion&&'dirección',!current.id_cliente&&'ID Cliente',!current.id_tarea&&'ID Tarea',!clean(f.punto_acceso)&&'tipo de acceso',!clean(f.id_punto_acceso)&&'ID del punto de acceso',!clean(f.coordenadas_empalme)&&'coordenadas',(!clean(f.tipo_fibra)||norm(f.tipo_fibra)==='N/A')&&'tipo de fibra',!clean($('routingNode').value)&&'nodo',!clean($('routingCity').value)&&'ciudad'].filter(Boolean).join(', ');
+   $('routingMissing').hidden=!$('routingMissing').textContent;
+   if(!$('routingMissing').hidden) $('routingMissing').textContent='Por confirmar: '+$('routingMissing').textContent;
+ }
+ window.abrirSolicitudEnrutamiento=async function(){
+   const token=++request;
+   current=getCurrentFormRowForEmail();
+   const form=$('instalacionForm');
+   const row=instalacionesRows.find(r=>String(r.id)===String(form.elements.id.value))||{};
+   candidates=[]; $('routingSource').replaceChildren(new Option('Consultando factibilidades…',''));
+   $('routingCity').value=clean(row.ciudad||row.municipio||row.CIUDAD||row.MUNICIPIO)||'Villavicencio';
+   $('routingNode').value='NODO 7 Agosto Villavicencio'; $('routingCopyStatus').textContent='';
+   $('routingStatus').textContent='Consultando por ID Cliente…'; $('routingCopy').disabled=true;
+   if(!dialog.open) dialog.showModal(); render();
+   try{
+     if(!current.id_cliente) throw new Error('Diligencia el ID Cliente de la instalación.');
+     const client=await resolveClient();
+     const columns='id,id_cliente,id_cambio,id_tarea,cliente,fecha_ingreso,estado_general,punto_acceso,id_punto_acceso,coordenadas_empalme,tipo_fibra';
+     const lookup=async(field,value)=>{
+       if(!clean(value)) return [];
+       const {data,error}=await client.from('factibilidades').select(columns).ilike(field,pattern(value)).order('fecha_ingreso',{ascending:false,nullsFirst:false});
+       if(error) throw error;
+       return (data||[]).filter(r=>sameId(r[field],value));
+     };
+     let matches=await lookup('id_cliente',current.id_cliente);
+     let alternative=false;
+     if(!matches.length){
+       const other=await Promise.all([lookup('id_tarea',current.id_tarea),lookup('id_cambio',current.id_cambio)]);
+       matches=Array.from(new Map(other.flat().map(r=>[r.id,r])).values());
+       alternative=matches.length>0;
+     }
+     if(token!==request||!dialog.open)return;
+     const score=r=> (norm(r.id_cambio) && sameId(r.id_cambio,current.id_cambio)?8:0)+(norm(r.id_tarea)&&sameId(r.id_tarea,current.id_tarea)?4:0)+(['ENTREGADA','APROBADA','APROBADO'].includes(norm(r.estado_general))?2:0)+(['punto_acceso','id_punto_acceso','coordenadas_empalme','tipo_fibra'].every(k=>clean(r[k]))?1:0)-(['CANCELADA','RECHAZADA','NO VIABLE','NO_VIABLE'].includes(norm(r.estado_general))?32:0);
+     candidates=matches.sort((a,b)=>score(b)-score(a));
+     $('routingSource').replaceChildren();
+     if(alternative) $('routingSource').add(new Option('Selecciona y verifica el ID Cliente de la factibilidad',''));
+     candidates.forEach((r,i)=>$('routingSource').add(new Option(`${r.id_cliente||'Sin ID'} · ${r.cliente||''} · ${r.fecha_ingreso||'Sin fecha'} · ${r.id_cambio||'Sin cambio'} · ${r.estado_general||'Sin estado'} · ${r.id_punto_acceso||'Sin ID acceso'}`,String(i))));
+     if(!candidates.length) $('routingSource').add(new Option('Sin coincidencias visibles',''));
+     $('routingStatus').textContent=alternative?'No hubo coincidencia por ID Cliente '+current.id_cliente+'. Se encontraron coincidencias por tarea/cambio. Verifica el ID y selecciona manualmente la factibilidad correcta.':candidates.length?`${candidates.length} factibilidad(es) encontrada(s) por ID Cliente ${current.id_cliente}. Se muestran todos los estados; verifica el registro seleccionado.`:`No se encontraron registros visibles para ID Cliente ${current.id_cliente}, ni por tarea/cambio. Verifica el ID guardado en Factibilidades y los permisos de lectura (RLS).`;
+
+   }catch(e){if(token!==request||!dialog.open)return; $('routingSource').replaceChildren(new Option('Sin datos disponibles','')); $('routingStatus').textContent='No fue posible consultar: '+(e.message||e);}
+   if(token===request&&dialog.open){render();$('routingCopy').disabled=false;}
+ };
+ $('routingSource').addEventListener('change',render);
+ $('routingCity').addEventListener('input',render); $('routingNode').addEventListener('input',render);
+ $('routingClose').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{request++;});
+ $('routingCopy').onclick=async()=>{const text=$('routingText').value; const ok=await copiarTextoSeguro(text); $('routingCopyStatus').textContent=ok?'Mensaje copiado.':'No se pudo copiar automáticamente. Selecciona el texto y presiona Ctrl+C.'; if(!ok){$('routingText').focus();$('routingText').select();}};
+ document.querySelector('#instalacionForm [name="enrutamiento_solicitado"]').addEventListener('change',e=>{if(e.target.checked)window.abrirSolicitudEnrutamiento();});
+})();
+</script>
 </body>
 </html>
+
+
 
 
 
