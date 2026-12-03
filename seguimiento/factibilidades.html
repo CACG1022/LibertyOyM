@@ -129,6 +129,9 @@
     @media (max-width:1500px){.summary{grid-template-columns:repeat(3,minmax(150px,1fr))}.toolbar-row{grid-template-columns:1fr}.toolbar-left{grid-template-columns:1fr 1fr 1fr}.toolbar-right{grid-template-columns:repeat(6,minmax(108px,1fr))}.toolbar-right .control{grid-column:1/-1}}
     @media (max-width:1100px){.grid,.detail-grid{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:900px){.page{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.grid,.summary,.detail-grid,.toolbar-left,.toolbar-right{grid-template-columns:1fr}}.import-btn{white-space:nowrap}.preview-wrap{max-height:380px;overflow:auto;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.02)}.preview-table{width:100%;border-collapse:separate;border-spacing:0}.preview-table th,.preview-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;text-align:left;vertical-align:top}.preview-table th{color:#9fd0ff;background:#0a1730;position:sticky;top:0}.summary-row{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px;margin:10px 0 16px}.summary-mini{padding:12px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.03)}.summary-mini .n{font-size:24px;font-weight:800}.summary-mini .l{font-size:12px;color:#9ab0d0}
+    .form-section.materiales{border-color:rgba(45,212,191,.35);background:linear-gradient(180deg,rgba(20,184,166,.10),rgba(255,255,255,.012))}
+    .form-section.materiales .section-title:before{background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.12)}
+    .materiales .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.material-extra{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) auto;gap:12px;align-items:end;margin:8px 0}.material-extra .field{margin:0}.material-extra button{min-height:42px;color:#fecaca}.materiales input:invalid:not(:placeholder-shown){border-color:#f87171}.material-note{margin:0 0 14px}.materiales .small-btn.add-material{color:#99f6e4;border-color:rgba(45,212,191,.4);margin-top:8px}.materiales label .required-mark{color:#fbbf24}.materiales h4{margin:18px 0 8px;color:#99f6e4}@media(max-width:700px){.materiales .grid{grid-template-columns:1fr 1fr}.material-extra{grid-template-columns:1fr 100px auto}}
   </style>
 </head>
 <body>
@@ -185,7 +188,30 @@
               <option>PENDIENTE</option><option>VIABLE</option><option>EN_GESTION</option><option>COMPLETA</option><option>NO_VIABLE</option><option>N/A</option>
             </select>
           </div>
+          <div class="field"><label for="punto_acceso">Punto de acceso</label><select name="punto_acceso" id="punto_acceso"><option value="">Seleccionar</option><option value="Empalme">Empalme</option><option value="NAP">NAP</option><option value="Reserva existente">Reserva existente</option></select></div>
+          <div class="field"><label for="coordenadas_empalme">Coordenadas del punto de acceso</label><input id="coordenadas_empalme" name="coordenadas_empalme" placeholder="4.128976 -73.624555" autocomplete="off"><div class="muted-note" style="margin-top:5px">Latitud y longitud decimal, separadas por espacio.</div></div>
         </div>
+      </div>
+
+      <div class="form-section materiales" id="materialesFactibilidad">
+        <div class="section-title">Materiales</div><div style="margin:10px 0 16px;padding:12px;border:1px solid #24766e;border-radius:12px;background:#102a30">
+<button type="button" class="small-btn" style="background:#166534;font-weight:bold" onclick="document.getElementById('carteraInput').click()">Importar cartera Excel</button>
+<input type="file" id="carteraInput" accept=".xlsx,.xls,.xlsm" hidden onchange="importarCartera(this.files[0])">
+<div id="carteraMsg" class="muted-note" role="status" style="margin-top:8px"></div>
+<div id="carteraPreview" class="hidden" style="margin-top:12px"><p class="muted-note">Selecciona los datos que deseas aplicar. Los valores ausentes no modifican el formulario. Las coordenadas y el punto de acceso son sugerencias.</p><div class="preview-wrap"><table class="preview-table"><thead><tr><th>Aplicar</th><th>Campo / material</th><th>Actual</th><th>Excel</th><th>Celda</th></tr></thead><tbody id="carteraPreviewBody"></tbody></table></div><div id="carteraAvisos" style="color:#fde68a;font-size:12px;line-height:1.6;margin:10px 0"></div><button type="button" class="small-btn" onclick="limpiarCartera()">Cancelar importación</button> <button type="button" class="btn" onclick="aplicarCartera()">Aplicar selección</button></div></div>
+        <p class="muted-note material-note" id="materialesNota">Diligencia las cantidades. Si no se requiere un material, registra 0. Obligatorio para ENTREGADA o APROBADA.</p>
+        <div class="grid">
+          <div class="field"><label for="cant_postes">Cant. de postes <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_postes" name="cant_postes" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+          <div class="field"><label for="cant_herrajes_retencion">Cant. herrajes de retención <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_herrajes_retencion" name="cant_herrajes_retencion" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+          <div class="field"><label for="cant_herrajes_suspension">Cant. herrajes de suspensión <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_herrajes_suspension" name="cant_herrajes_suspension" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+          <div class="field"><label for="cant_marquillas_blancas">Marquillas blancas <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_marquillas_blancas" name="cant_marquillas_blancas" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+          <div class="field"><label for="cant_marquillas_amarillas">Marquillas amarillas <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_marquillas_amarillas" name="cant_marquillas_amarillas" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+          <div class="field"><label for="cant_caja_ob">Caja OB <span class="required-mark" aria-hidden="true">*</span></label><input id="cant_caja_ob" name="cant_caja_ob" type="number" min="0" max="2147483647" step="1" placeholder="Sin diligenciar"></div>
+        </div>
+        <h4>Materiales adicionales</h4>
+        <div class="muted-note">Opcional. Agrega los materiales que requieras, con su cantidad y unidad de medida en el nombre si aplica.</div>
+        <div id="materialesAdicionales"></div>
+        <button type="button" class="small-btn add-material" onclick="agregarMaterialAdicional()">+ Agregar material</button>
       </div>
 
       <div class="form-section permisos">
@@ -1953,6 +1979,94 @@ async function copiarInfoFactibilidad(){
   }
 }
 
+
+const CAMPOS_MATERIALES_FACT = [["cant_postes", "Cant. de postes"], ["cant_herrajes_retencion", "Cant. herrajes de retención"], ["cant_herrajes_suspension", "Cant. herrajes de suspensión"], ["cant_marquillas_blancas", "Marquillas blancas"], ["cant_marquillas_amarillas", "Marquillas amarillas"], ["cant_caja_ob", "Caja OB"]];
+function normalizarCartera(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();}
+function cantidadCartera(v){if(v==null||String(v).trim()==='')return null; const s=String(v).trim().replace(',','.'); if(!/^\d+(?:\.\d+)?$/.test(s))return null; const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=999999999?n:null;}
+function campoMaterialCartera(n){if(/HERR[AE]JE.*RETENCION/.test(n))return 'cant_herrajes_retencion';if(/HERR[AE]JE.*SUSPENSION/.test(n))return 'cant_herrajes_suspension';if(/MARQUILLA.*BLANCA/.test(n))return 'cant_marquillas_blancas';if(/MARQUILLA.*AMARILLA/.test(n))return 'cant_marquillas_amarillas';if(/^CAJAS? (?:O B|OB)\b/.test(n))return 'cant_caja_ob';return null;}
+function coordenadasCartera(v){const s=String(v??'');const m=[...s.matchAll(/(\d+)\s*°\s*(\d+)\s*['′]\s*(\d+(?:[.,]\d+)?)\s*["″]\s*([NSEOW])/gi)];if(m.length!==2)return null;const a=m.map(x=>(Number(x[1])+Number(x[2])/60+Number(x[3].replace(',','.'))/3600)*(/[SOW]/i.test(x[4])?-1:1));if(!/^[NS]$/i.test(m[0][4])||! /^[EOW]$/i.test(m[1][4])||Math.abs(a[0])>90||Math.abs(a[1])>180||m.some(x=>Number(x[2])>=60||Number(x[3].replace(',','.'))>=60))return null;return a.map(x=>x.toFixed(6)).join(' ');}
+function analizarCartera(wb){
+ const candidatos=[];
+ for(const nombre of wb.SheetNames){const ws=wb.Sheets[nombre], filas=new Map();
+  for(const addr of Object.keys(ws)){if(!/^[A-Z]+[1-9]\d*$/.test(addr))continue;const v=ws[addr].v;if(v==null||String(v).trim()==='')continue;const pos=XLSX.utils.decode_cell(addr);if(!filas.has(pos.r))filas.set(pos.r,new Map());filas.get(pos.r).set(pos.c,{v,addr});}
+  const orden=[...filas.keys()].sort((a,b)=>a-b); const headers=[];
+  for(const r of orden){const row=filas.get(r);const cells=[...row.entries()];const item=cells.find(([c,x])=>['ITEM','MATERIAL','DESCRIPCION'].includes(normalizarCartera(x.v)));const cant=cells.find(([c,x])=>['CANTIDAD','CANT','CANTIDADES'].includes(normalizarCartera(x.v)));if(item&&cant&&item[0]!==cant[0])headers.push({r,item:item[0],cant:cant[0]});}
+  if(headers.length)candidatos.push({nombre,filas,orden,headers});
+ }
+ if(candidatos.length!==1||candidatos[0].headers.length!==1)throw new Error(candidatos.length?'Se encontraron varias tablas de materiales. Deja una sola tabla para evitar duplicidades.':'No se encontró una tabla con encabezados ITEM y CANTIDAD.');
+ const {nombre,filas,orden,headers}=candidatos[0], h=headers[0], propuestas=[], avisos=[], acumulados=new Map(), invalidos=new Set();
+ function agregar(campo,etiqueta,valor,origen,seleccion=true){propuestas.push({campo,etiqueta,valor,origen,seleccion});}
+ function buscarEtiqueta(re){for(const r of orden.filter(r=>r<h.r)){const cells=[...filas.get(r).entries()].sort((a,b)=>a[0]-b[0]);for(let i=0;i<cells.length;i++)if(re.test(normalizarCartera(cells[i][1].v)))return cells[i+1]?.[1];}return null;}
+ const postes=buscarEtiqueta(/^TOTAL POSTES(?: DEL)? PROYECTO$/), cam=buscarEtiqueta(/^TOTAL CAMARAS(?: DEL)? PROYECTO$/), fibra=buscarEtiqueta(/^TIPO DE CABLE$/);
+ if(postes){let n=cantidadCartera(postes.v);if(normalizarCartera(postes.v)==='O'){n=0;avisos.push('Total postes: letra O interpretada como 0; confirma el valor.');}if(Number.isInteger(n))agregar('cant_postes','Cant. de postes',n,postes.addr,normalizarCartera(postes.v)!=='O');else avisos.push('Total de postes inválido.');}
+ if(cam)avisos.push('Total cámaras declarado: '+cam.v+' (referencia, no se guarda como material).');
+ if(fibra){const t=String(fibra.v).trim().toUpperCase().replace(/\s+/g,'').replace(/H$/,'')+'H';if(['4H','12H','24H','48H','96H'].includes(t))agregar('tipo_fibra','Tipo fibra',t,fibra.addr);}
+ for(let r=h.r+1;r<=h.r+10000;r++){const row=filas.get(r), item=row?.get(h.item), cant=row?.get(h.cant);if(!item&&!cant)break;if(!item) {avisos.push('Fila '+(r+1)+' sin nombre de material.');continue;}const n=normalizarCartera(item.v);if(/^TOTAL\b/.test(n))break;const campo=campoMaterialCartera(n);const key=campo||'extra:'+n;const q=cantidadCartera(cant?.v);if(q===null||(campo&&!Number.isInteger(q))||Math.abs(q*100-Math.round(q*100))>0.0001){invalidos.add(key);avisos.push('Cantidad inválida o ausente: '+item.v+' (fila '+(r+1)+').');continue;}const prev=acumulados.get(key);acumulados.set(key,{campo,etiqueta:campo?CAMPOS_MATERIALES_FACT.find(x=>x[0]===campo)[1]:String(item.v).trim(),valor:Math.round(((prev?.valor||0)+q)*100)/100,origen:[prev?.origen,cant.addr].filter(Boolean).join(', ')});}
+ for(const [key,x] of acumulados){if(invalidos.has(key))continue;if(!x.campo&&x.valor===0)continue;if(x.valor>999999999){avisos.push('Cantidad acumulada fuera de rango: '+x.etiqueta);continue;}agregar(x.campo||'extra',x.etiqueta,x.valor,x.origen);}
+ for(const r of orden.filter(r=>r<h.r)){const row=filas.get(r);const id=row.get(0);if(!id||!/^1\s*[.\-]/.test(String(id.v)))continue;const coords=[...row.values()].map(x=>({coord:coordenadasCartera(x.v),addr:x.addr})).find(x=>x.coord);const t=normalizarCartera(id.v);const punto=/\b(?:EM|EMPALME)\b/.test(t)?'Empalme':/\bNAP\b/.test(t)?'NAP':/\bRESERVA\b/.test(t)?'Reserva existente':null;if(punto)agregar('punto_acceso','Punto de acceso (sugerido)',punto,id.addr,false);if(coords)agregar('coordenadas_empalme','Coordenadas primer elemento (sugeridas)',coords.coord,coords.addr,false);break;}
+ for(const [k,label] of CAMPOS_MATERIALES_FACT)if(!propuestas.some(x=>x.campo===k))avisos.push(label+': no encontrado; conserva el valor existente o diligencia manualmente.');
+ return {nombre,propuestas,avisos};
+}
+let carteraPendiente=null;
+function limpiarCartera(){carteraPendiente=null;document.getElementById('carteraPreview').classList.add('hidden');document.getElementById('carteraInput').value='';document.getElementById('carteraMsg').textContent='';}
+async function importarCartera(file){limpiarCartera();const msg=document.getElementById('carteraMsg');if(!file)return;const token={};carteraPendiente=token;try{if(!window.XLSX)throw new Error('No se cargó la librería Excel.');const wb=XLSX.read(await file.arrayBuffer(),{type:'array',dense:false});if(carteraPendiente!==token)return;const res=analizarCartera(wb);carteraPendiente=res;const el=document.getElementById('factibilidadForm').elements;document.getElementById('carteraPreviewBody').innerHTML=res.propuestas.map((p,i)=>{const actuales=p.campo==='extra'?Array.from(document.querySelectorAll('#materialesAdicionales .material-extra')).filter(f=>normalizarCartera(f.querySelector('.extra-nombre').value)===normalizarCartera(p.etiqueta)).map(f=>f.querySelector('.extra-cantidad').value).join(', '):el[p.campo]?.value;return `<tr><td><input type="checkbox" data-cartera="${i}" ${p.seleccion?'checked':''}></td><td>${esc(p.etiqueta)}</td><td>${esc(actuales||'—')}</td><td><b>${esc(p.valor)}</b></td><td>${esc(p.origen)}</td></tr>`;}).join('');document.getElementById('carteraAvisos').innerHTML=res.avisos.map(a=>`<div>• ${esc(a)}</div>`).join('');msg.textContent=file.name+' · Hoja '+res.nombre+' · '+res.propuestas.length+' datos detectados';document.getElementById('carteraPreview').classList.remove('hidden');}catch(e){if(carteraPendiente!==token)return;carteraPendiente=null;msg.textContent='No se pudo importar: '+e.message;}}
+function aplicarCartera(){if(!carteraPendiente?.propuestas)return;const el=document.getElementById('factibilidadForm').elements;const seleccion=[...document.querySelectorAll('#carteraPreviewBody input:checked')].map(x=>carteraPendiente.propuestas[Number(x.dataset.cartera)]);if(!seleccion.length)return;for(const p of seleccion){if(p.campo!=='extra')continue;const coincidencias=[...document.querySelectorAll('#materialesAdicionales .material-extra')].filter(f=>normalizarCartera(f.querySelector('.extra-nombre').value)===normalizarCartera(p.etiqueta));if(coincidencias.length>1){alert('Hay materiales duplicados: '+p.etiqueta+'. Revisa antes de importar.');return;}}
+ for(const p of seleccion.filter(p=>p.campo!=='extra'))el[p.campo].value=p.valor;
+ for(const p of seleccion.filter(p=>p.campo==='extra')){const f=[...document.querySelectorAll('#materialesAdicionales .material-extra')].find(f=>normalizarCartera(f.querySelector('.extra-nombre').value)===normalizarCartera(p.etiqueta));if(f)f.querySelector('.extra-cantidad').value=p.valor;else agregarMaterialAdicional({nombre:p.etiqueta,cantidad:p.valor});}limpiarCartera();document.getElementById('carteraMsg').textContent=seleccion.length+' datos aplicados al formulario. Revisa y guarda la solicitud.';actualizarRequisitosMateriales();}
+
+function cierreRequiereMateriales(estado){return ['ENTREGADA','APROBADA','APROBADO'].includes(String(estado || '').trim().toUpperCase());}
+function actualizarRequisitosMateriales(){
+  const el=document.getElementById('factibilidadForm').elements;
+  const requerido=cierreRequiereMateriales(el.estado_general.value);
+  CAMPOS_MATERIALES_FACT.forEach(([k])=>{el[k].required=requerido;});
+  document.getElementById('materialesNota').textContent=requerido?'Para guardar este estado, completa las seis cantidades. Registra 0 cuando no aplique.':'Diligencia las cantidades. Si no se requiere un material, registra 0. Obligatorio para ENTREGADA o APROBADA.';
+}
+function agregarMaterialAdicional(item={}){
+  const fila=document.createElement('div'); fila.className='material-extra';
+  fila.innerHTML=`<div class="field"><label>Material adicional</label><input class="extra-nombre" type="text" maxlength="200" required placeholder="Ej. Tubería EMT (m)"></div><div class="field"><label>Cantidad</label><input class="extra-cantidad" type="number" min="0.01" step="0.01" max="999999999" required placeholder="0"></div><button type="button" class="small-btn" aria-label="Eliminar material" title="Eliminar material">Eliminar</button>`;
+  fila.querySelector('.extra-nombre').value=item.nombre ?? '';
+  fila.querySelector('.extra-cantidad').value=item.cantidad ?? '';
+  fila.querySelector('button').onclick=()=>fila.remove();
+  document.getElementById('materialesAdicionales').appendChild(fila);
+}
+function cargarMaterialesAdicionales(items){
+  document.getElementById('materialesAdicionales').replaceChildren();
+  if(Array.isArray(items)) items.forEach(item=>agregarMaterialAdicional(item));
+}
+function obtenerMaterialesFactibilidad(form){
+  const el=form.elements, datos={};
+  const coord=el.coordenadas_empalme.value.trim().replace(/\s+/g,' ');
+  if(coord){
+    const partes=coord.match(/^([+-]?\d+\.\d+) ([+-]?\d+\.\d+)$/);
+    if(!partes || Math.abs(Number(partes[1]))>90 || Math.abs(Number(partes[2]))>180) throw new Error('Coordenadas inválidas. Usa latitud y longitud decimal separadas por espacio, ej. 4.128976 -73.624555.');
+  }
+  datos.punto_acceso=el.punto_acceso.value || null;
+  datos.coordenadas_empalme=coord || null;
+  for(const [k,label] of CAMPOS_MATERIALES_FACT){
+    const raw=el[k].value;
+    if(raw===''){
+      if(cierreRequiereMateriales(el.estado_general.value)) throw new Error('Diligencia '+label+' (0 si no aplica).');
+      datos[k]=null;
+    }else{
+      const n=Number(raw);
+      if(!Number.isInteger(n)||n<0||n>2147483647) throw new Error('Cantidad inválida: '+label);
+      datos[k]=n;
+    }
+  }
+  datos.materiales_adicionales=Array.from(document.querySelectorAll('#materialesAdicionales .material-extra')).map(fila=>{
+    const nombre=fila.querySelector('.extra-nombre').value.trim();
+    const raw=fila.querySelector('.extra-cantidad').value, cantidad=Number(raw);
+    if(!nombre||raw===''||!Number.isFinite(cantidad)||cantidad<=0||cantidad>999999999||Math.abs(cantidad*100-Math.round(cantidad*100))>0.0001) throw new Error('Completa el nombre y la cantidad positiva de cada material adicional.');
+    return {nombre,cantidad};
+  });
+  return datos;
+}
+function detalleMaterialesFactibilidad(row){
+  const card=(label,value)=>`<div class="detail-card"><div class="detail-title">${esc(label)}</div><div class="detail-value">${esc(value ?? 'Sin diligenciar')}</div></div>`;
+  return card('Punto de acceso',row.punto_acceso)+card('Coordenadas del punto de acceso',row.coordenadas_empalme)+CAMPOS_MATERIALES_FACT.map(([k,label])=>card(label,row[k])).join('')+card('Materiales adicionales',Array.isArray(row.materiales_adicionales)&&row.materiales_adicionales.length?row.materiales_adicionales.map(x=>`${x.nombre}: ${x.cantidad}`).join('\n'):'Sin materiales adicionales');
+}
+document.querySelector('#factibilidadForm [name="estado_general"]').addEventListener('change',actualizarRequisitosMateriales);
+
 window.openFormModal = function(row=null){
   const modal = document.getElementById('formModal'), form = document.getElementById('factibilidadForm'), msg = document.getElementById('formMsg'), el = form.elements;
   form.reset(); msg.textContent = ''; msg.style.color = '#86efac'; el['id'].value = '';
@@ -1961,6 +2075,7 @@ window.openFormModal = function(row=null){
   if(row){
     Object.keys(row).forEach(k => { if(el[k]){ if(el[k].type === 'checkbox') el[k].checked = !!row[k]; else el[k].value = row[k] ?? ''; } });
   }
+  limpiarCartera(); cargarMaterialesAdicionales(row?.materiales_adicionales); actualizarRequisitosMateriales();
   toggleRadicacionFields(); actualizarIndicadoresRadicacion(); calcularTiemposMuertosFactibilidad(); calcularDocumentacionFactibilidad(); modal.classList.add('show');
 };
 window.closeFormModal = function(){ document.getElementById('formModal').classList.remove('show'); };
@@ -1984,6 +2099,7 @@ window.showDetail = function(id){
       <div class="detail-card"><div class="detail-title">FO Interna</div><div class="detail-value">${esc(row.fo_interna || '')}</div></div>
       <div class="detail-card"><div class="detail-title">Estado viabilidad planta externa</div><div class="detail-value">${esc(row.estado_viabilidad_planta_externa || '')}</div></div>
       <div class="detail-card"><div class="detail-title">Estado viabilidad planta interna</div><div class="detail-value">${esc(row.estado_viabilidad_planta_interna || '')}</div></div>
+      ${detalleMaterialesFactibilidad(row)}
       <div class="detail-card"><div class="detail-title">Fecha solicitud permisos</div><div class="detail-value">${esc(fmtDate(row.fecha_solicitud_permisos))}</div></div>
       <div class="detail-card"><div class="detail-title">Fecha aprobación permisos</div><div class="detail-value">${esc(fmtDate(row.fecha_aprobacion_permisos))}</div></div>
       <div class="detail-card"><div class="detail-title">Tiempo muerto permisos</div><div class="detail-value">${esc(row.tiempo_muerto_permisos || '')}</div></div>
@@ -2146,8 +2262,10 @@ document.getElementById('factibilidadForm').addEventListener('submit', async fun
   const form = e.target, el = form.elements, msg = document.getElementById('formMsg');
   msg.textContent = '';
   try{
+    const materiales = obtenerMaterialesFactibilidad(form);
     const client = await resolveClient();
     const payload = {
+      ...materiales,
       fecha_ingreso: el['fecha_ingreso'].value,
       id_cambio: (el['id_cambio'].value || '').trim(),
       id_tarea: (el['id_tarea'].value || '').trim(),
@@ -2277,6 +2395,11 @@ loadFactibilidades();
 
 </body>
 </html>
+
+
+
+
+
 
 
 
