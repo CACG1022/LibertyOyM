@@ -1034,6 +1034,22 @@
 }
 </style>
 
+<style>
+.actions-grid .agenda-teams-btn{background:#5146a5;color:white;border:1px solid #9588df;font-size:9px!important;overflow-wrap:anywhere;height:auto;min-height:32px}
+#agendaAprovModal{z-index:200200;align-items:center!important}
+#agendaAprovModal .modal{width:min(680px,100%)!important;max-height:90dvh!important}
+#agendaAprovModal .agenda-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#agendaAprovModal .agenda-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+#agendaAprovModal .agenda-actions button{width:auto!important;min-width:0!important}
+#agendaAprovModal .agenda-primary{background:#5146a5;color:white;border:1px solid #9588df}
+@media(max-width:600px){#agendaAprovModal .agenda-grid{grid-template-columns:1fr}}
+</style>
+<style id="acciones-uniformes">
+/* Botonera principal: seis acciones de tamaño uniforme, en dos columnas. */
+.card > .table-wrap .actions-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:34px!important;gap:6px!important;width:190px!important;min-width:190px!important;max-width:190px!important;align-items:stretch!important}
+.card > .table-wrap .actions-grid > button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;max-height:34px!important;margin:0!important;padding:4px 5px!important;border-width:1px!important;border-style:solid!important;border-radius:8px!important;font-size:10px!important;line-height:1.15!important;font-weight:800!important;text-align:center!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;grid-column:auto!important;box-shadow:none!important}
+@media(max-width:760px){.card > .table-wrap .actions-grid{width:100%!important;min-width:0!important;max-width:none!important;grid-auto-rows:40px!important}.card > .table-wrap .actions-grid > button{height:40px!important;min-height:40px!important;max-height:40px!important}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1118,6 +1134,7 @@
             <div class="field"><label>Longitud enlace / OTDR (m)</label><input type="number" name="longitud_enlace_otdr" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 3250"></div>
             <div class="field span-2"><label>Tiempo total instalación</label><input name="tiempo_total_instalacion" readonly></div>
             <div class="field span-2"><label>Tiempo efectivo instalación</label><input name="tiempo_efectivo_instalacion" readonly></div>
+            <div class="field span-2" style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><button type="button" class="small-btn" style="background:#5146a5;border-color:#9588df;color:white;font-weight:800;min-height:42px;width:auto" onclick="abrirAgendaAprovisionamiento(null,true)">Agenda aprovisionamiento</button><span class="muted-note">Usa la fecha PI o PE y la hora del formulario.</span></div>
           </div>
         </section>
 
@@ -2897,10 +2914,11 @@ function renderTable(){
       <td onclick="event.stopPropagation()">
         <div class="actions-grid">
           <button class="small-btn" onclick="editRow('${r.id}')">Editar</button>
-          <button class="sol-btn" onclick="solicitarContratistaInstalacion('${r.id}')">Sol Contratista</button>
+          <button class="sol-btn" onclick="solicitarContratistaInstalacion('${r.id}')" title="Solicitud a contratista">Sol. contratista</button>
           <button class="supervision-btn" onclick="crearSupervisionInstalacion('${r.id}')">Supervisión</button>
-          <button class="delivery-tech-btn" onclick="abrirEntregaTecnica('${r.id}')">Entrega técnica</button>
+          <button class="delivery-tech-btn" onclick="abrirEntregaTecnica('${r.id}')" title="Entrega técnica">Entrega téc.</button>
           <button class="audit-btn" onclick="verAuditoria('instalaciones', '${r.id}', '${esc(r.cliente || r.id_cambio || r.id)}')">Historial</button>
+          <button type="button" class="agenda-teams-btn" onclick="abrirAgendaAprovisionamiento('${r.id}')" title="Agenda aprovisionamiento">Agenda aprov.</button>
         </div>
       </td>
     </tr>
@@ -6656,6 +6674,109 @@ window.generarPdfEntregaTecnica=async function(){
  document.querySelector('#instalacionForm [name="enrutamiento_solicitado"]').addEventListener('change',e=>{if(e.target.checked)window.abrirSolicitudEnrutamiento();});
 })();
 </script>
+
+<div id="agendaAprovModal" class="modal-backdrop" aria-hidden="true" onclick="if(event.target===this)cerrarAgendaAprovisionamiento()">
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="agendaAprovTitle">
+  <div class="modal-header"><div><h3 id="agendaAprovTitle" style="margin:0 0 6px">Agenda aprovisionamiento</h3><div class="muted-note">Programación de reunión en Microsoft Teams · Hora Colombia</div></div><button class="close-btn" type="button" aria-label="Cerrar" onclick="cerrarAgendaAprovisionamiento()">✕</button></div>
+  <form id="agendaAprovForm">
+   <div class="field"><label for="agendaAprovSubject">Asunto</label><input id="agendaAprovSubject" required></div>
+   <div class="agenda-grid">
+    <div class="field"><label for="agendaAprovDate">Fecha</label><input id="agendaAprovDate" type="date" required></div>
+    <div class="field"><label for="agendaAprovTime">Hora Colombia</label><input id="agendaAprovTime" type="time" required></div>
+    <div class="field"><label for="agendaAprovDuration">Duración</label><select id="agendaAprovDuration"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option><option value="90">90 minutos</option><option value="120" selected>2 horas</option></select></div>
+   </div>
+   <div id="agendaFechaOrigen" class="muted-note" style="margin:0 0 10px;color:#a5b4fc"></div>
+   <div class="field"><label for="agendaAprovAttendees">Participantes (correos)</label><textarea id="agendaAprovAttendees" rows="5" readonly style="min-height:110px">CALENDARIOALISTAMIENTOCWN@cwc.com
+Aprovisionamiento@cwc.com
+camilo.carreno@libertynet.com
+Diego.GarciaCardenas@cwc.com
+Julian.Giraldo@libertynet.com</textarea><div class="muted-note">Invitados fijos · incluidos en todas las reuniones.</div></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="agendaAprovEquipo">Equipo</label><input id="agendaAprovEquipo" required placeholder="Ej. VCC_7AGO_2924_02"></div><div class="field"><label for="agendaAprovPuerto">Puerto</label><input id="agendaAprovPuerto" required placeholder="Ej. 17 o 1/1/10"></div></div>
+   <div class="field"><label for="agendaAprovContent">Descripción / agenda</label><textarea id="agendaAprovContent" rows="7"></textarea></div>
+   <div id="agendaRecursosPreview" style="white-space:pre-wrap;padding:10px;border:1px solid #425578;border-radius:10px;margin-bottom:10px;color:#dbeafe"></div>
+   <div class="muted-note">Al pulsar Abrir agenda en Teams se copia automáticamente la descripción con formato y se abre la reunión con el cuerpo vacío. Solo haz clic en el cuerpo y presiona Ctrl+V. No se modifica el checklist ni se guarda una reunión en Supabase.</div>
+   <div id="agendaAprovStatus" role="status" style="margin-top:10px;color:#fbbf24;font-size:12px"></div>
+   <div class="agenda-actions"><button type="button" class="small-btn" onclick="cerrarAgendaAprovisionamiento()">Cancelar</button><button type="button" class="small-btn" onclick="copiarAgendaFormateada()">Copiar descripción con formato</button><button type="submit" class="btn agenda-primary">Abrir agenda en Teams</button></div>
+  </form>
+ </div>
+</div>
+<script>
+const agendaInvitadosFijos = ['CALENDARIOALISTAMIENTOCWN@cwc.com', 'Aprovisionamiento@cwc.com', 'camilo.carreno@libertynet.com', 'Diego.GarciaCardenas@cwc.com', 'Julian.Giraldo@libertynet.com'];
+function abrirAgendaAprovisionamiento(id,desdeFormulario=false){
+ let r=instalacionesRows.find(x=>String(x.id)===String(id));
+ if(desdeFormulario){
+  const el=document.getElementById('instalacionForm').elements;
+  r=Object.fromEntries(['id','cliente','id_cliente','id_tarea','id_cambio','direccion','operador','capacidad','fecha_agendamiento_pi','fecha_agendamiento_pe','hora_agendamiento'].map(k=>[k,el[k]?.value||'']));
+  if(!r.cliente.trim()||!r.id_cliente.trim()||!(r.id_tarea||r.id_cambio).trim()){alert('Diligencia el cliente, ID Cliente e ID Tarea o Cambio antes de agendar.');return;}
+ }
+ if(!r){alert('No se encontró la instalación. Actualiza el listado.');return;}
+ const a=id=>document.getElementById(id), f=a('agendaAprovForm'); f.reset();
+ const hoy=new Date(Date.now()-5*3600000).toISOString().slice(0,10);
+ a('agendaAprovDate').min=hoy;
+ const pi=String(r.fecha_agendamiento_pi||'').slice(0,10), pe=String(r.fecha_agendamiento_pe||'').slice(0,10);
+ a('agendaAprovDate').value=pi||pe||''; a('agendaAprovTime').value=String(r.hora_agendamiento||'').slice(0,5);
+ a('agendaFechaOrigen').textContent=(pi?'Fecha tomada de agendamiento PI.':pe?'Fecha tomada de agendamiento PE.':'Sin fecha registrada; selecciona una fecha.')+(r.hora_agendamiento?' Hora tomada del agendamiento.':' Selecciona la hora.');
+ a('agendaAprovSubject').value=['PRUEBAS Y ACTIVACION PUERTO', [r.id_cliente,r.id_tarea||r.id_cambio].filter(Boolean).join('-'),r.cliente].filter(Boolean).join(' ');
+ a('agendaAprovAttendees').value=agendaInvitadosFijos.join('\n');
+ a('agendaAprovContent').value=['Cordial saludo,','','Solicitamos amablemente su apoyo con la activación del puerto y la ejecución de las pruebas de conectividad del siguiente servicio:','','Cliente: '+(r.cliente||'Por confirmar'),'ID Cliente: '+(r.id_cliente||'Por confirmar'),'ID Cambio: '+(r.id_cambio||'Por confirmar'),'Dirección: '+(r.direccion||'Por confirmar'),'Operador: '+(r.operador||'Por confirmar'),'Capacidad: '+(r.capacidad||'Por confirmar'),'','Agradecemos su acompañamiento durante la ventana programada para validar el correcto funcionamiento del servicio y confirmar el resultado de las pruebas.','','Cordialmente.'].join('\n');
+ actualizarAgendaRecursos();
+ a('agendaAprovStatus').textContent=''; a('agendaAprovModal').classList.add('show');a('agendaAprovModal').setAttribute('aria-hidden','false');a('agendaAprovDate').focus();
+}
+function actualizarAgendaRecursos(){const a=id=>document.getElementById(id);a('agendaRecursosPreview').textContent='RECURSOS:\nEquipo: '+(a('agendaAprovEquipo').value.trim()||'Por diligenciar')+'\nPuerto: '+(a('agendaAprovPuerto').value.trim()||'Por diligenciar');}
+['agendaAprovEquipo','agendaAprovPuerto'].forEach(id=>document.getElementById(id).addEventListener('input',actualizarAgendaRecursos));
+function cerrarAgendaAprovisionamiento(){const m=document.getElementById('agendaAprovModal');m.classList.remove('show');m.setAttribute('aria-hidden','true');}
+function generarLinkAgendaAprovisionamiento(fecha,hora,duracion,asunto,correos,contenido){
+ const inicio=new Date(fecha+'T'+hora+':00-05:00');
+ if(!Number.isFinite(inicio.getTime())||!Number.isFinite(duracion)||duracion<=0)throw new Error('Fecha, hora o duración inválida.');
+ if(inicio.getTime()<=Date.now())throw new Error('Selecciona una fecha y hora futuras (hora Colombia).');
+ const fin=new Date(inicio.getTime()+duracion*60000);
+ const participantes=[...agendaInvitadosFijos];
+ if(participantes.some(v=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)))throw new Error('Revisa los correos de los participantes.');
+ const p={subject:asunto,startTime:inicio.toISOString(),endTime:fin.toISOString(),attendees:participantes.join(',')};
+ return 'https://teams.microsoft.com/l/meeting/new?'+Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+}
+function textoAgendaCompleto(){
+ const a=id=>document.getElementById(id);
+ return a('agendaAprovContent').value.trim()+'\n\nRECURSOS:\nEquipo: '+a('agendaAprovEquipo').value.trim()+'\nPuerto: '+a('agendaAprovPuerto').value.trim();
+}
+function agendaHtmlFormato(texto){
+ return '<div style="font-family:Arial,sans-serif;font-size:11pt">'+texto.split(/\r?\n/).map(line=>{
+  const m=line.match(/^(Cliente:|ID Cliente:|ID Tarea:|ID Cambio:|Dirección:|Operador:|Capacidad:|RECURSOS:|Equipo:|Puerto:)(.*)$/);
+  const contenido=m?'<strong>'+esc(m[1])+'</strong>'+esc(m[2]):esc(line);
+  return '<p style="margin:0;line-height:1.35">'+(contenido||'<br>')+'</p>';
+ }).join('')+'</div>';
+}
+async function copiarAgendaFormateada(){
+ const status=document.getElementById('agendaAprovStatus'), texto=textoAgendaCompleto(), html=agendaHtmlFormato(texto);
+ let ok=false, escrito=false;
+ // Copiar ambos formatos dentro del gesto del usuario, antes de abrir Teams.
+ const listener=e=>{if(!e.clipboardData)return;try{e.clipboardData.setData('text/plain',texto);e.clipboardData.setData('text/html',html);e.preventDefault();escrito=true;}catch(_){} };
+ const previo=document.activeElement, helper=document.createElement('textarea');
+ helper.value=texto;helper.setAttribute('readonly','');helper.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+ document.body.appendChild(helper);helper.focus();helper.select();
+ document.addEventListener('copy',listener);
+ try{ok=document.execCommand('copy')&&escrito;}catch(_){}finally{document.removeEventListener('copy',listener);helper.remove();previo?.focus();}
+ if(!ok){try{if(navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([texto],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);ok=true;}}catch(_){} }
+ status.textContent=ok?'Descripción con formato copiada. En Teams solo presiona Ctrl+V dentro del cuerpo.':'No se pudo copiar con formato. Revisa los permisos del portapapeles y vuelve a intentar.';
+ return ok;
+}
+document.getElementById('agendaAprovForm').addEventListener('submit',async function(e){
+ e.preventDefault();const a=id=>document.getElementById(id),status=a('agendaAprovStatus'),btn=this.querySelector('button[type="submit"]');
+ if(btn.disabled)return;
+ btn.disabled=true;
+ try{
+  if(!a('agendaAprovEquipo').value.trim()||!a('agendaAprovPuerto').value.trim())throw new Error('Diligencia el equipo y el puerto.');
+  const url=generarLinkAgendaAprovisionamiento(a('agendaAprovDate').value,a('agendaAprovTime').value,Number(a('agendaAprovDuration').value),a('agendaAprovSubject').value.trim(),a('agendaAprovAttendees').value,'');
+  // No abrir Teams hasta que la copia rica haya finalizado correctamente.
+  if(!await copiarAgendaFormateada())return;
+  const w=window.open(url,'_blank');
+  if(w){w.opener=null;status.textContent='Descripción copiada con formato. En Teams haz clic en el cuerpo vacío y presiona Ctrl+V. Confirma la reunión antes de enviarla.';}
+  else{status.textContent='Descripción copiada. El navegador bloqueó la ventana. ';const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Abrir Teams';link.style.color='#93c5fd';status.appendChild(link);}
+ }catch(err){status.textContent=err.message;}finally{btn.disabled=false;}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('agendaAprovModal').classList.contains('show'))cerrarAgendaAprovisionamiento();});
+</script>
+
 </body>
 </html>
 
