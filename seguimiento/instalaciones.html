@@ -6692,6 +6692,8 @@ camilo.carreno@libertynet.com
 Diego.GarciaCardenas@cwc.com
 Julian.Giraldo@libertynet.com</textarea><div class="muted-note">Invitados fijos · incluidos en todas las reuniones.</div></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="agendaAprovEquipo">Equipo</label><input id="agendaAprovEquipo" required placeholder="Ej. VCC_7AGO_2924_02"></div><div class="field"><label for="agendaAprovPuerto">Puerto</label><input id="agendaAprovPuerto" required placeholder="Ej. 17 o 1/1/10"></div></div>
+   <div style="display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap"><button type="button" class="small-btn" style="width:auto" onclick="buscarAgendaRecursosNodo()">Consultar nodo</button><span id="agendaNodoStatus" role="status" style="font-size:12px;color:#93c5fd"></span></div>
+   <div id="agendaNodoChoices" class="field" hidden><label for="agendaNodoSelect">Selecciona el recurso del nodo</label><select id="agendaNodoSelect"></select></div>
    <div class="field"><label for="agendaAprovContent">Descripción / agenda</label><textarea id="agendaAprovContent" rows="7"></textarea></div>
    <div id="agendaRecursosPreview" style="white-space:pre-wrap;padding:10px;border:1px solid #425578;border-radius:10px;margin-bottom:10px;color:#dbeafe"></div>
    <div class="muted-note">Al pulsar Abrir agenda en Teams se copia automáticamente la descripción con formato y se abre la reunión con el cuerpo vacío. Solo haz clic en el cuerpo y presiona Ctrl+V. No se modifica el checklist ni se guarda una reunión en Supabase.</div>
@@ -6702,6 +6704,57 @@ Julian.Giraldo@libertynet.com</textarea><div class="muted-note">Invitados fijos 
 </div>
 <script>
 const agendaInvitadosFijos = ['CALENDARIOALISTAMIENTOCWN@cwc.com', 'Aprovisionamiento@cwc.com', 'camilo.carreno@libertynet.com', 'Diego.GarciaCardenas@cwc.com', 'Julian.Giraldo@libertynet.com'];
+let agendaNodoId='', agendaNodoVersion=0, agendaNodoOptions=[];
+const agendaNodoEl=id=>document.getElementById(id);
+function agendaNodoApply(item){
+ if(!item)return;
+ agendaNodoEl('agendaAprovEquipo').value=item.equipo;
+ agendaNodoEl('agendaAprovPuerto').value=item.puerto;
+ actualizarAgendaRecursos();
+}
+async function buscarAgendaRecursosNodo(){
+ const version=++agendaNodoVersion, id=agendaNodoId;
+ const status=agendaNodoEl('agendaNodoStatus'), choices=agendaNodoEl('agendaNodoChoices'), select=agendaNodoEl('agendaNodoSelect');
+ choices.hidden=true;select.replaceChildren();agendaNodoOptions=[];
+ const equipo=agendaNodoEl('agendaAprovEquipo'), puerto=agendaNodoEl('agendaAprovPuerto');
+ const initial=[equipo.value,puerto.value];
+ const active=()=>version===agendaNodoVersion&&agendaNodoEl('agendaAprovModal').classList.contains('show');
+ if(!id){status.textContent='No hay ID Cliente. Diligencia los recursos manualmente.';return;}
+ status.textContent='Consultando inventario del nodo para '+id+'…';
+ try{
+  const db=await resolveClient();
+  const result=await db.rpc('search_client_ports',{search_text:id});
+  if(result.error)throw result.error;
+  const norm=v=>String(v??'').trim().toUpperCase();
+  const ids=[...new Set((result.data||[]).filter(x=>norm(x.identificador_servicio)===norm(id)).map(x=>x.port_id).filter(Boolean))];
+  if(!active())return;
+  if(!ids.length){status.textContent='No se encontró una asignación exacta para '+id+'. Puedes diligenciar manualmente.';return;}
+  const pr=await db.from('ports').select('id,equipment_id,numero_puerto,tipo_puerto,estado').in('id',ids);
+  if(pr.error)throw pr.error;
+  const eqIds=[...new Set((pr.data||[]).map(p=>p.equipment_id).filter(Boolean))];
+  if(!eqIds.length){if(active())status.textContent='No se encontraron puertos visibles para el servicio.';return;}
+  const er=await db.from('equipment').select('id,nombre,demonico,tipo').in('id',eqIds);
+  if(er.error)throw er.error;
+  if(!active())return;
+  const map=new Map((er.data||[]).map(e=>[String(e.id),e]));
+  agendaNodoOptions=(pr.data||[]).flatMap(p=>{
+   const e=map.get(String(p.equipment_id));if(!e)return [];
+   const tipo=norm(e.tipo), estado=norm(p.estado), pt=norm(p.tipo_puerto||'normal');
+   if(!['SWITCH','ROUTER'].includes(tipo)||[e.nombre,e.demonico].some(v=>norm(v).includes('ODF'))||!['OCUPADO','RESERVADO'].includes(estado)||pt!=='NORMAL'||p.numero_puerto==null)return [];
+   const equipo=String(e.demonico||'').trim()||String(e.nombre||'').trim();if(!equipo)return [];
+   return [{equipo,puerto:String(p.numero_puerto),estado,nombre:e.nombre}];
+  });
+  agendaNodoOptions=[...new Map(agendaNodoOptions.map(x=>[JSON.stringify([x.equipo,x.puerto]),x])).values()];
+  if(!agendaNodoOptions.length){status.textContent='El servicio existe, pero no tiene un puerto normal ocupado o reservado en switch/router visible. Diligencia manualmente.';return;}
+  const unchanged=equipo.value===initial[0]&&puerto.value===initial[1];
+  if(agendaNodoOptions.length===1&&unchanged){agendaNodoApply(agendaNodoOptions[0]);status.textContent='Recurso encontrado en Nodo · '+agendaNodoOptions[0].estado;return;}
+  choices.hidden=false;
+  select.add(new Option('Seleccionar recurso…',''));
+  agendaNodoOptions.forEach((x,i)=>select.add(new Option(x.equipo+' / '+x.puerto+' · '+x.estado,String(i))));
+  status.textContent=agendaNodoOptions.length+' recurso(s) encontrado(s). Selecciona el que corresponda.';
+ }catch(err){if(active())status.textContent='No se pudo consultar Nodo: '+(err.message||'error de conexión')+'. Puedes diligenciar manualmente.';}
+}
+agendaNodoEl('agendaNodoSelect').addEventListener('change',e=>{if(e.target.value!==''){const item=agendaNodoOptions[Number(e.target.value)];agendaNodoApply(item);agendaNodoEl('agendaNodoStatus').textContent='Recurso seleccionado · '+item.estado;}});
 function abrirAgendaAprovisionamiento(id,desdeFormulario=false){
  let r=instalacionesRows.find(x=>String(x.id)===String(id));
  if(desdeFormulario){
@@ -6721,10 +6774,11 @@ function abrirAgendaAprovisionamiento(id,desdeFormulario=false){
  a('agendaAprovContent').value=['Cordial saludo,','','Solicitamos amablemente su apoyo con la activación del puerto y la ejecución de las pruebas de conectividad del siguiente servicio:','','Cliente: '+(r.cliente||'Por confirmar'),'ID Cliente: '+(r.id_cliente||'Por confirmar'),'ID Cambio: '+(r.id_cambio||'Por confirmar'),'Dirección: '+(r.direccion||'Por confirmar'),'Operador: '+(r.operador||'Por confirmar'),'Capacidad: '+(r.capacidad||'Por confirmar'),'','Agradecemos su acompañamiento durante la ventana programada para validar el correcto funcionamiento del servicio y confirmar el resultado de las pruebas.','','Cordialmente.'].join('\n');
  actualizarAgendaRecursos();
  a('agendaAprovStatus').textContent=''; a('agendaAprovModal').classList.add('show');a('agendaAprovModal').setAttribute('aria-hidden','false');a('agendaAprovDate').focus();
+ agendaNodoId=String(r.id_cliente||'').trim(); buscarAgendaRecursosNodo();
 }
 function actualizarAgendaRecursos(){const a=id=>document.getElementById(id);a('agendaRecursosPreview').textContent='RECURSOS:\nEquipo: '+(a('agendaAprovEquipo').value.trim()||'Por diligenciar')+'\nPuerto: '+(a('agendaAprovPuerto').value.trim()||'Por diligenciar');}
 ['agendaAprovEquipo','agendaAprovPuerto'].forEach(id=>document.getElementById(id).addEventListener('input',actualizarAgendaRecursos));
-function cerrarAgendaAprovisionamiento(){const m=document.getElementById('agendaAprovModal');m.classList.remove('show');m.setAttribute('aria-hidden','true');}
+function cerrarAgendaAprovisionamiento(){agendaNodoVersion++;const m=document.getElementById('agendaAprovModal');m.classList.remove('show');m.setAttribute('aria-hidden','true');}
 function generarLinkAgendaAprovisionamiento(fecha,hora,duracion,asunto,correos,contenido){
  const inicio=new Date(fecha+'T'+hora+':00-05:00');
  if(!Number.isFinite(inicio.getTime())||!Number.isFinite(duracion)||duracion<=0)throw new Error('Fecha, hora o duración inválida.');
@@ -6779,6 +6833,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 
 </body>
 </html>
+
 
 
 
