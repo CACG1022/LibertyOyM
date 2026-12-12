@@ -367,6 +367,173 @@ body.sidebar-hidden .table-horizontal-scroll{
     /* Botón Eliminar de la tabla de tickets */
     #ticketsTableBody .small-btn.danger[data-action="delete"]{background:#dc2626;border-color:#ef4444;color:#fff;}
     #ticketsTableBody .small-btn.danger[data-action="delete"]:hover{background:#b91c1c;border-color:#dc2626;color:#fff;}
+
+/* ===== Falla masiva / servicios afectados ===== */
+.section-massive{
+  border-color:rgba(239,68,68,.38);
+  background:linear-gradient(180deg,rgba(127,29,29,.10),rgba(255,255,255,.018));
+}
+.section-massive .form-section-header{
+  background:rgba(239,68,68,.12);
+  color:#fecaca;
+}
+.massive-toolbar{
+  display:grid;
+  grid-template-columns:minmax(260px,1fr) auto auto;
+  gap:10px;
+  align-items:end;
+  margin-bottom:14px;
+}
+.massive-toolbar textarea{
+  min-height:82px;
+  resize:vertical;
+}
+.massive-toolbar .btn,
+.massive-toolbar .small-btn{
+  min-height:44px;
+  white-space:nowrap;
+}
+.massive-help{
+  grid-column:1/-1;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.45;
+}
+.massive-services-list{
+  display:grid;
+  gap:14px;
+}
+.massive-service-card{
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  background:rgba(4,16,31,.55);
+  overflow:hidden;
+}
+.massive-service-card.found{
+  border-color:rgba(34,197,94,.38);
+}
+.massive-service-card.manual{
+  border-color:rgba(245,158,11,.40);
+}
+.massive-service-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  background:rgba(255,255,255,.035);
+  border-bottom:1px solid var(--border);
+}
+.massive-service-title{
+  font-weight:900;
+  color:#fff;
+}
+.massive-service-sub{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:12px;
+}
+.massive-service-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  border:1px solid var(--border);
+  white-space:nowrap;
+}
+.massive-service-status.ok{
+  color:#bbf7d0;
+  background:rgba(34,197,94,.12);
+  border-color:rgba(34,197,94,.38);
+}
+.massive-service-status.warn{
+  color:#fde68a;
+  background:rgba(245,158,11,.12);
+  border-color:rgba(245,158,11,.38);
+}
+.massive-service-body{
+  padding:14px;
+}
+.massive-service-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.massive-service-actions{
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.massive-summary-line{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:0 0 12px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(239,68,68,.22);
+  background:rgba(239,68,68,.06);
+  color:#fecaca;
+  font-size:12px;
+}
+.massive-badge{
+  display:inline-flex;
+  margin-top:5px;
+  padding:3px 7px;
+  border-radius:999px;
+  border:1px solid rgba(251,191,36,.45);
+  background:rgba(245,158,11,.13);
+  color:#fde68a;
+  font-size:10px;
+  font-weight:900;
+}
+.massive-hidden{
+  display:none!important;
+}
+@media(max-width:1000px){
+  .massive-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .massive-toolbar{grid-template-columns:1fr}
+  .massive-service-grid{grid-template-columns:1fr}
+  .massive-service-head{display:block}
+  .massive-service-status{margin-top:8px}
+  .massive-service-actions{display:grid;grid-template-columns:1fr}
+  .massive-service-actions button{width:100%}
+}
+
+
+.massive-summary-copy-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:40px;
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid rgba(14,165,233,.48);
+  background:rgba(14,165,233,.12);
+  color:#bae6fd;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.massive-summary-copy-btn:hover{
+  background:rgba(14,165,233,.22);
+}
+@media(max-width:760px){
+  .massive-summary-copy-btn{
+    padding:9px 11px;
+    font-size:13px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -381,6 +548,7 @@ body.sidebar-hidden .table-horizontal-scroll{
         <div class="muted-note">Registra inicio, cierre, causa, solución, datos técnicos y ubicación.</div>
       </div>
       <div class="modal-header-actions">
+        <button id="massiveSummaryCopyBtn" class="massive-summary-copy-btn" type="button" onclick="copiarResumenServiciosAfectados()" title="Copiar resumen de servicios afectados">📋 Resumen</button>
         <button id="createFolderBtn" class="folder-btn" type="button" onclick="crearCarpetaCorrectivoDesdeFormulario()" title="Seleccionar ubicación y crear carpeta">📁 Crear carpeta</button>
         <button class="close-btn" type="button" onclick="closeTicketModal()">✕</button>
       </div>
@@ -398,10 +566,17 @@ body.sidebar-hidden .table-horizontal-scroll{
             <div class="field"><label>Estado</label><select name="estado" id="estadoTicketSelect"><option>ABIERTO</option><option>EN_GESTION</option><option>ESCALADO</option><option>CERRADO</option></select></div>
             <div class="field"><label>Prioridad</label><select name="prioridad"><option>MEDIA</option><option>BAJA</option><option>ALTA</option><option>CRITICA</option></select></div>
             <div class="field"><label>Motivo del ticket</label><select name="motivo_ticket" id="motivoTicketSelect"><option value="">Seleccione...</option><option value="CAIDA DEL SERVICIO">CAIDA DEL SERVICIO</option><option value="ATENUACION">ATENUACION</option></select></div>
+            <div class="field">
+              <label>¿Es una falla masiva?</label>
+              <select name="es_falla_masiva" id="esFallaMasivaSelect">
+                <option value="NO">NO</option>
+                <option value="SI">SÍ</option>
+              </select>
+            </div>
           </div>
         </section>
 
-        <section class="form-section section-client">
+        <section id="singleClientSection" class="form-section section-client">
           <div class="form-section-header"><span class="section-icon">②</span>Información del cliente</div>
           <div class="section-grid">
             <div class="field"><label>ID del cliente</label><input name="id_cliente"></div>
@@ -411,7 +586,7 @@ body.sidebar-hidden .table-horizontal-scroll{
           </div>
         </section>
 
-        <section class="form-section section-network">
+        <section id="singleNetworkSection" class="form-section section-network">
           <div class="form-section-header"><span class="section-icon">③</span>Infraestructura y datos técnicos</div>
           <div class="section-grid">
             <div class="field"><label>Demónico</label><input name="demonico"></div>
@@ -421,6 +596,35 @@ body.sidebar-hidden .table-horizontal-scroll{
             <div class="field"><label>ODF salida</label><input name="odf_salida"></div>
             <div class="field"><label>Puerto ODF salida</label><input name="puerto_odf_salida"></div>
           </div>
+        </section>
+
+        <section id="fallaMasivaSection" class="form-section section-massive" style="display:none">
+          <div class="form-section-header"><span class="section-icon">⚠</span>Servicios afectados por falla masiva</div>
+
+          <div class="massive-toolbar">
+            <div class="field" style="margin:0">
+              <label>IDs de clientes / servicios afectados</label>
+              <textarea id="massiveClientIdsInput" placeholder="Ejemplo:
+CI1023948
+CI1030177
+
+También puedes separar los IDs por coma o punto y coma."></textarea>
+            </div>
+            <button type="button" class="btn" onclick="buscarYAgregarServiciosMasivos()">🔎 Buscar y agregar</button>
+            <button type="button" class="small-btn" onclick="agregarServicioMasivoManual()">+ Agregar manual</button>
+            <div class="massive-help">
+              La búsqueda consulta el inventario del módulo Nodo mediante el ID del servicio. Si encuentra información,
+              completa automáticamente cliente, equipo, puerto y ruta por ODF. Los campos permanecen editables para corregir
+              o completar información que no exista en la base.
+            </div>
+          </div>
+
+          <div id="massiveServicesSummary" class="massive-summary-line">
+            <strong>0 servicios afectados</strong>
+            <span>Agrega los IDs para consultar la infraestructura automáticamente.</span>
+          </div>
+
+          <div id="massiveServicesList" class="massive-services-list"></div>
         </section>
 
         <section class="form-section section-diagnosis">
@@ -770,7 +974,645 @@ const FALLA_TIPIFICACION={
 };
 
 let clientRef=null,ticketRows=[],renderedTicketRows=[],selectedTicketId=null; const PRIORITY_ORDER={CRITICA:4,ALTA:3,MEDIA:2,BAJA:1};
-const LABELS={ticket:'Ticket',id_cliente:'ID cliente',nombre_cliente:'Nombre cliente',direccion_cliente:'Dirección cliente',coordenada_cliente:'Coordenada cliente',demonico:'Demónico',equipo_switch:'Equipo / Switch',puerto_switch:'Puerto switch',odf_espejo:'ODF espejo',odf_salida:'ODF salida',puerto_odf_salida:'Puerto ODF salida',responsable:'Responsable',fecha_inicio:'Fecha inicio',hora_inicio:'Hora inicio',fecha_fin:'Fecha fin',hora_fin:'Hora fin',duracion_falla:'Duración falla',tiempo_efectivo:'Tiempo efectivo',fecha_hora_medida_otdr:'Fecha/hora medida OTDR',fecha_hora_llegada_afectacion:'Fecha/hora llegada al punto de afectación',hubo_tiempo_muerto:'Hubo tiempo muerto',reporte_contratista:'Reporte a contratista',fecha_hora_reporte_contratista:'Fecha/hora reporte a contratista',fecha_hora_fin_gestion_contratista:'Fecha/hora fin gestión contratista',duracion_gestion_contratista:'Duración gestión contratista',duracion_gestion_contratista_minutos:'Duración gestión contratista minutos',tiempo_efectivo_contratista:'Tiempo efectivo contratista',tiempo_efectivo_contratista_minutos:'Tiempo efectivo contratista minutos',hubo_tiempo_muerto_contratista:'Hubo tiempo muerto contratista',tiempos_muertos_contratista:'Rangos tiempos muertos contratista',tiempo_muerto_contratista_minutos:'Total minutos muertos contratista',tiempo_muerto_contratista_total:'Total tiempo muerto contratista',tiempo_muerto_inicio:'Inicio tiempo muerto',tiempo_muerto_fin:'Fin tiempo muerto',tiempo_muerto_total:'Total tiempo muerto',motivo_tiempo_muerto:'Motivo tiempo muerto',tiempos_muertos:'Rangos de tiempos muertos',estado:'Estado',prioridad:'Prioridad',motivo_ticket:'Motivo del ticket',tipo_falla:'Tipo de falla',subcausa_falla:'Subcausa / subcategoría',causa:'Causa',solucion:'Solución',coord_dano:'Coord falla / daño',observacion:'Observación'};
+const LABELS={ticket:'Ticket',id_cliente:'ID cliente',nombre_cliente:'Nombre cliente',direccion_cliente:'Dirección cliente',coordenada_cliente:'Coordenada cliente',demonico:'Demónico',equipo_switch:'Equipo / Switch',puerto_switch:'Puerto switch',odf_espejo:'ODF espejo',odf_salida:'ODF salida',puerto_odf_salida:'Puerto ODF salida',responsable:'Responsable',fecha_inicio:'Fecha inicio',hora_inicio:'Hora inicio',fecha_fin:'Fecha fin',hora_fin:'Hora fin',duracion_falla:'Duración falla',tiempo_efectivo:'Tiempo efectivo',fecha_hora_medida_otdr:'Fecha/hora medida OTDR',fecha_hora_llegada_afectacion:'Fecha/hora llegada al punto de afectación',hubo_tiempo_muerto:'Hubo tiempo muerto',reporte_contratista:'Reporte a contratista',fecha_hora_reporte_contratista:'Fecha/hora reporte a contratista',fecha_hora_fin_gestion_contratista:'Fecha/hora fin gestión contratista',duracion_gestion_contratista:'Duración gestión contratista',duracion_gestion_contratista_minutos:'Duración gestión contratista minutos',tiempo_efectivo_contratista:'Tiempo efectivo contratista',tiempo_efectivo_contratista_minutos:'Tiempo efectivo contratista minutos',hubo_tiempo_muerto_contratista:'Hubo tiempo muerto contratista',tiempos_muertos_contratista:'Rangos tiempos muertos contratista',tiempo_muerto_contratista_minutos:'Total minutos muertos contratista',tiempo_muerto_contratista_total:'Total tiempo muerto contratista',tiempo_muerto_inicio:'Inicio tiempo muerto',tiempo_muerto_fin:'Fin tiempo muerto',tiempo_muerto_total:'Total tiempo muerto',motivo_tiempo_muerto:'Motivo tiempo muerto',tiempos_muertos:'Rangos de tiempos muertos',estado:'Estado',prioridad:'Prioridad',motivo_ticket:'Motivo del ticket',es_falla_masiva:'Falla masiva',servicios_afectados:'Servicios afectados',tipo_falla:'Tipo de falla',subcausa_falla:'Subcausa / subcategoría',causa:'Causa',solucion:'Solución',coord_dano:'Coord falla / daño',observacion:'Observación'};
+
+
+/* ===== Falla masiva: servicios afectados + autollenado desde Nodo ===== */
+let serviciosAfectadosForm=[];
+let nodoInventarioFallas={
+  cargado:false,
+  cargadoEn:0,
+  clients:[],
+  assignments:[],
+  ports:[],
+  equipments:[],
+  racks:[],
+  links:[]
+};
+
+function normalizarServicioId(valor){
+  return String(valor||'').trim();
+}
+
+function parsearIdsServiciosMasivos(valor){
+  return [...new Set(
+    String(valor||'')
+      .split(/[\n\r,;|]+/)
+      .map(v=>v.trim())
+      .filter(Boolean)
+  )];
+}
+
+function nuevoLocalIdServicio(){
+  return `svc_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function crearServicioAfectado(data={}){
+  return {
+    _local_id:data._local_id||nuevoLocalIdServicio(),
+    id_cliente:String(data.id_cliente||data.identificador_servicio||'').trim(),
+    nombre_cliente:String(data.nombre_cliente||data.cliente||'').trim(),
+    direccion_cliente:String(data.direccion_cliente||'').trim(),
+    coordenada_cliente:String(data.coordenada_cliente||'').trim(),
+    demonico:String(data.demonico||'').trim(),
+    equipo_switch:String(data.equipo_switch||'').trim(),
+    puerto_switch:String(data.puerto_switch||'').trim(),
+    odf_espejo:String(data.odf_espejo||'').trim(),
+    odf_salida:String(data.odf_salida||'').trim(),
+    puerto_odf_salida:String(data.puerto_odf_salida||'').trim(),
+    encontrado_nodo:data.encontrado_nodo===true || String(data.encontrado_nodo||'').toUpperCase()==='SI',
+    fuente:String(data.fuente||'').trim(),
+    mensaje:String(data.mensaje||'').trim()
+  };
+}
+
+function normalizarServiciosAfectados(valor){
+  if(Array.isArray(valor)) return valor.map(crearServicioAfectado);
+  if(typeof valor==='string'){
+    const raw=valor.trim();
+    if(!raw) return [];
+    try{
+      const parsed=JSON.parse(raw);
+      return Array.isArray(parsed)?parsed.map(crearServicioAfectado):[];
+    }catch(e){
+      console.warn('No se pudo interpretar servicios_afectados:',e);
+      return [];
+    }
+  }
+  return [];
+}
+
+function limpiarServicioParaGuardar(s){
+  return {
+    id_cliente:String(s?.id_cliente||'').trim(),
+    nombre_cliente:String(s?.nombre_cliente||'').trim(),
+    direccion_cliente:String(s?.direccion_cliente||'').trim(),
+    coordenada_cliente:String(s?.coordenada_cliente||'').trim(),
+    demonico:String(s?.demonico||'').trim(),
+    equipo_switch:String(s?.equipo_switch||'').trim(),
+    puerto_switch:String(s?.puerto_switch||'').trim(),
+    odf_espejo:String(s?.odf_espejo||'').trim(),
+    odf_salida:String(s?.odf_salida||'').trim(),
+    puerto_odf_salida:String(s?.puerto_odf_salida||'').trim(),
+    encontrado_nodo:!!s?.encontrado_nodo,
+    fuente:String(s?.fuente||'').trim()
+  };
+}
+
+function escapeAttr(v){
+  return esc(v).replaceAll('`','&#096;');
+}
+
+async function cargarInventarioNodoFallas(force=false){
+  const vigente=nodoInventarioFallas.cargado && (Date.now()-nodoInventarioFallas.cargadoEn)<60000;
+  if(vigente && !force) return nodoInventarioFallas;
+
+  const client=await resolveClient();
+  const [clientsRes,assignRes,portsRes,eqRes,racksRes,linksRes]=await Promise.all([
+    client.from('clients').select('*'),
+    client.from('port_assignments').select('*'),
+    client.from('ports').select('*'),
+    client.from('equipment').select('*'),
+    client.from('racks').select('*'),
+    client.from('port_links').select('*')
+  ]);
+
+  const errores=[clientsRes,assignRes,portsRes,eqRes,racksRes,linksRes].map(x=>x?.error).filter(Boolean);
+  if(errores.length) throw errores[0];
+
+  nodoInventarioFallas={
+    cargado:true,
+    cargadoEn:Date.now(),
+    clients:clientsRes.data||[],
+    assignments:assignRes.data||[],
+    ports:portsRes.data||[],
+    equipments:eqRes.data||[],
+    racks:racksRes.data||[],
+    links:linksRes.data||[]
+  };
+  return nodoInventarioFallas;
+}
+
+function nodoGetEquipment(id){
+  return nodoInventarioFallas.equipments.find(x=>String(x.id)===String(id))||null;
+}
+function nodoGetRack(id){
+  return nodoInventarioFallas.racks.find(x=>String(x.id)===String(id))||null;
+}
+function nodoGetPort(id){
+  return nodoInventarioFallas.ports.find(x=>String(x.id)===String(id))||null;
+}
+function nodoEsOdf(eq){
+  if(!eq) return false;
+  const tipo=String(eq.tipo||'').toLowerCase();
+  const nombre=String(eq.nombre||'').toLowerCase();
+  const demonico=String(eq.demonico||'').toLowerCase();
+  return tipo==='odf'||nombre.includes('odf')||demonico.includes('odf');
+}
+function nodoPortLabel(port){
+  if(!port) return '';
+  const tipo=String(port.tipo_puerto||'normal').toLowerCase();
+  if(tipo==='wan') return `WAN${port.numero_puerto}`;
+  if(tipo==='admin') return `ADM${port.numero_puerto}`;
+  return String(port.numero_puerto??'');
+}
+function nodoNormalize(v){
+  return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+}
+function nodoEsOdfEspejo(port){
+  const eq=nodoGetEquipment(port?.equipment_id);
+  if(!nodoEsOdf(eq)) return false;
+  const rack=nodoGetRack(eq?.rack_id);
+  return nodoNormalize(`${rack?.nombre||''} ${eq?.nombre||''} ${eq?.demonico||''}`).includes('ESPEJO');
+}
+function nodoEsOdfSalida(port){
+  const eq=nodoGetEquipment(port?.equipment_id);
+  if(!nodoEsOdf(eq)) return false;
+  const rack=nodoGetRack(eq?.rack_id);
+  const compact=nodoNormalize(`${rack?.nombre||''} ${eq?.nombre||''} ${eq?.demonico||''}`).replace(/\s+/g,'');
+  return compact.includes('VV1')||compact.includes('VV5')||compact.includes('VVC1')||compact.includes('VVC5');
+}
+function nodoOrdenarPuertos(lista){
+  return [...lista].sort((a,b)=>{
+    const ea=nodoGetEquipment(a?.equipment_id);
+    const eb=nodoGetEquipment(b?.equipment_id);
+    const p=eq=>{
+      const tipo=String(eq?.tipo||'').toLowerCase();
+      if(tipo==='switch') return 1;
+      if(tipo==='router') return 2;
+      if(nodoEsOdf(eq)) return 3;
+      return 9;
+    };
+    return p(ea)-p(eb) || Number(a?.numero_puerto||0)-Number(b?.numero_puerto||0);
+  });
+}
+
+function extraerPrimerValor(obj,keys){
+  if(!obj) return '';
+  for(const k of keys){
+    const v=obj[k];
+    if(v!==null && v!==undefined && String(v).trim()!=='') return String(v).trim();
+  }
+  return '';
+}
+function extraerCoordenadaGenerica(obj){
+  if(!obj) return '';
+  const directa=extraerPrimerValor(obj,[
+    'coordenada_cliente','coordenadas_cliente','coordenada','coordenadas','coord','ubicacion_coordenadas'
+  ]);
+  if(directa) return directa;
+  const lat=extraerPrimerValor(obj,['latitud','latitude','lat']);
+  const lng=extraerPrimerValor(obj,['longitud','longitude','lng','lon']);
+  return lat&&lng?`${lat}, ${lng}`:'';
+}
+
+async function buscarDatosComplementariosServicio(serviceId){
+  const client=await resolveClient();
+  const out={nombre_cliente:'',direccion_cliente:'',coordenada_cliente:'',fuente:''};
+
+  // Primero reutiliza información ya documentada en fallas.
+  try{
+    const {data,error}=await client.from('om_tickets')
+      .select('nombre_cliente,direccion_cliente,coordenada_cliente,fecha_inicio,hora_inicio')
+      .eq('id_cliente',serviceId)
+      .order('fecha_inicio',{ascending:false})
+      .order('hora_inicio',{ascending:false})
+      .limit(1);
+    if(!error && Array.isArray(data) && data[0]){
+      out.nombre_cliente=extraerPrimerValor(data[0],['nombre_cliente']);
+      out.direccion_cliente=extraerPrimerValor(data[0],['direccion_cliente']);
+      out.coordenada_cliente=extraerCoordenadaGenerica(data[0]);
+      if(out.nombre_cliente||out.direccion_cliente||out.coordenada_cliente) out.fuente='Histórico de fallas';
+    }
+  }catch(e){console.warn('Sin datos complementarios en om_tickets',e);}
+
+  // Como respaldo intenta módulos de instalaciones/traslados sin asumir nombres rígidos de columnas.
+  for(const tabla of ['instalaciones','traslados']){
+    if(out.direccion_cliente && out.coordenada_cliente) break;
+    try{
+      const {data,error}=await client.from(tabla).select('*').eq('id_cliente',serviceId).limit(5);
+      if(error || !Array.isArray(data)) continue;
+      for(const row of data){
+        if(!out.nombre_cliente) out.nombre_cliente=extraerPrimerValor(row,['nombre_cliente','cliente','nombre']);
+        if(!out.direccion_cliente) out.direccion_cliente=extraerPrimerValor(row,[
+          'direccion_cliente','direccion','direccion_servicio','direccion_sitio','domicilio'
+        ]);
+        if(!out.coordenada_cliente) out.coordenada_cliente=extraerCoordenadaGenerica(row);
+        if((out.nombre_cliente||out.direccion_cliente||out.coordenada_cliente) && !out.fuente) out.fuente=tabla;
+        if(out.nombre_cliente&&out.direccion_cliente&&out.coordenada_cliente) break;
+      }
+    }catch(e){
+      console.warn(`No fue posible consultar ${tabla} para datos complementarios`,e);
+    }
+  }
+  return out;
+}
+
+async function buscarServicioEnNodo(serviceId,force=false){
+  const id=normalizarServicioId(serviceId);
+  if(!id) return crearServicioAfectado({id_cliente:'',mensaje:'ID vacío'});
+
+  await cargarInventarioNodoFallas(force);
+
+  const normalized=id.toLowerCase();
+  const clientes=(nodoInventarioFallas.clients||[]).filter(c=>
+    String(c?.identificador_servicio||'').trim().toLowerCase()===normalized
+  );
+
+  const complemento=await buscarDatosComplementariosServicio(id);
+
+  if(!clientes.length){
+    return crearServicioAfectado({
+      id_cliente:id,
+      nombre_cliente:complemento.nombre_cliente,
+      direccion_cliente:complemento.direccion_cliente,
+      coordenada_cliente:complemento.coordenada_cliente,
+      encontrado_nodo:false,
+      fuente:complemento.fuente||'Manual',
+      mensaje:'ID no encontrado en Nodo. Completa la información manualmente.'
+    });
+  }
+
+  const clientIds=new Set(clientes.map(c=>String(c.id)));
+  const directIds=new Set(
+    (nodoInventarioFallas.assignments||[])
+      .filter(a=>clientIds.has(String(a.client_id)))
+      .map(a=>String(a.port_id||'').trim())
+      .filter(Boolean)
+  );
+
+  const allIds=new Set(directIds);
+  let changed=true;
+  while(changed){
+    changed=false;
+    (nodoInventarioFallas.links||[]).forEach(link=>{
+      const a=String(link?.port_id_origen||'').trim();
+      const b=String(link?.port_id_destino||'').trim();
+      if(!a||!b) return;
+      if(allIds.has(a)||allIds.has(b)){
+        const before=allIds.size;
+        allIds.add(a); allIds.add(b);
+        if(allIds.size!==before) changed=true;
+      }
+    });
+  }
+
+  const directPorts=nodoOrdenarPuertos(
+    (nodoInventarioFallas.ports||[]).filter(p=>directIds.has(String(p.id)))
+  );
+  const relatedPorts=nodoOrdenarPuertos(
+    (nodoInventarioFallas.ports||[]).filter(p=>allIds.has(String(p.id)))
+  );
+
+  let mainPort=directPorts.find(p=>!nodoEsOdf(nodoGetEquipment(p.equipment_id)));
+  if(!mainPort) mainPort=relatedPorts.find(p=>!nodoEsOdf(nodoGetEquipment(p.equipment_id)))||directPorts[0]||relatedPorts[0]||null;
+
+  const mainEq=nodoGetEquipment(mainPort?.equipment_id);
+  const sameMainPorts=mainEq
+    ? directPorts.filter(p=>String(p.equipment_id)===String(mainEq.id) && !nodoEsOdf(nodoGetEquipment(p.equipment_id)))
+    : [];
+  const mainPortText=[...new Set((sameMainPorts.length?sameMainPorts:[mainPort]).filter(Boolean).map(nodoPortLabel).filter(Boolean))].join(' / ');
+
+  const mirrorPort=relatedPorts.find(nodoEsOdfEspejo)||null;
+  const salidaPort=
+    relatedPorts.find(nodoEsOdfSalida) ||
+    relatedPorts.find(p=>nodoEsOdf(nodoGetEquipment(p?.equipment_id)) && !nodoEsOdfEspejo(p)) ||
+    null;
+  const mirrorEq=nodoGetEquipment(mirrorPort?.equipment_id);
+  const salidaEq=nodoGetEquipment(salidaPort?.equipment_id);
+
+  return crearServicioAfectado({
+    id_cliente:id,
+    nombre_cliente:clientes.find(c=>String(c.nombre_cliente||'').trim())?.nombre_cliente || complemento.nombre_cliente,
+    direccion_cliente:complemento.direccion_cliente,
+    coordenada_cliente:complemento.coordenada_cliente,
+    demonico:String(mainEq?.demonico||'').trim(),
+    equipo_switch:String(mainEq?.nombre||'').trim(),
+    puerto_switch:mainPortText,
+    odf_espejo:String(mirrorEq?.demonico||mirrorEq?.nombre||'').trim(),
+    odf_salida:String(salidaEq?.demonico||salidaEq?.nombre||'').trim(),
+    puerto_odf_salida:nodoPortLabel(salidaPort),
+    encontrado_nodo:true,
+    fuente:['Nodo',complemento.fuente].filter(Boolean).join(' + '),
+    mensaje:relatedPorts.length
+      ? `Ruta encontrada: ${relatedPorts.length} puerto(s) relacionado(s).`
+      : 'Cliente localizado, pero sin ruta de puertos relacionada.'
+  });
+}
+
+function actualizarResumenServiciosMasivos(){
+  const box=document.getElementById('massiveServicesSummary');
+  if(!box) return;
+  const total=serviciosAfectadosForm.length;
+  const encontrados=serviciosAfectadosForm.filter(x=>x.encontrado_nodo).length;
+  const manuales=total-encontrados;
+  box.innerHTML=`<strong>${total} servicio${total===1?'':'s'} afectado${total===1?'':'s'}</strong>
+    <span>Encontrados en Nodo: ${encontrados}</span>
+    <span>Manual / no encontrado: ${manuales}</span>`;
+}
+
+function sincronizarServicioPrincipalConFormulario(){
+  const form=document.getElementById('ticketForm');
+  if(!form || form.elements['es_falla_masiva']?.value!=='SI' || !serviciosAfectadosForm.length) return;
+  const s=serviciosAfectadosForm[0];
+  const campos=['id_cliente','nombre_cliente','direccion_cliente','coordenada_cliente','demonico','equipo_switch','puerto_switch','odf_espejo','odf_salida','puerto_odf_salida'];
+  campos.forEach(k=>{
+    if(form.elements[k]) form.elements[k].value=s[k]||'';
+  });
+}
+
+function renderServiciosAfectados(){
+  const list=document.getElementById('massiveServicesList');
+  if(!list) return;
+
+  list.innerHTML=serviciosAfectadosForm.map((s,i)=>{
+    const found=!!s.encontrado_nodo;
+    return `<div class="massive-service-card ${found?'found':'manual'}">
+      <div class="massive-service-head">
+        <div>
+          <div class="massive-service-title">Servicio ${i+1} · ${esc(s.id_cliente||'SIN ID')}</div>
+          <div class="massive-service-sub">${esc(s.nombre_cliente||'Nombre pendiente')}${s.mensaje?` · ${esc(s.mensaje)}`:''}</div>
+        </div>
+        <span class="massive-service-status ${found?'ok':'warn'}">${found?'✓ Encontrado en Nodo':'✎ Completar / validar manualmente'}</span>
+      </div>
+      <div class="massive-service-body">
+        <div class="massive-service-grid">
+          <div class="field">
+            <label>ID del cliente</label>
+            <input value="${escapeAttr(s.id_cliente)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','id_cliente',this.value)">
+          </div>
+          <div class="field">
+            <label>Nombre cliente</label>
+            <input value="${escapeAttr(s.nombre_cliente)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','nombre_cliente',this.value)">
+          </div>
+          <div class="field">
+            <label>Dirección cliente</label>
+            <input value="${escapeAttr(s.direccion_cliente)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','direccion_cliente',this.value)">
+          </div>
+          <div class="field">
+            <label>Coordenada cliente</label>
+            <input value="${escapeAttr(s.coordenada_cliente)}" placeholder="4.127203, -73.620803" oninput="actualizarCampoServicioMasivo('${s._local_id}','coordenada_cliente',this.value)">
+          </div>
+
+          <div class="field">
+            <label>Demónico</label>
+            <input value="${escapeAttr(s.demonico)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','demonico',this.value)">
+          </div>
+          <div class="field">
+            <label>Equipo / Switch</label>
+            <input value="${escapeAttr(s.equipo_switch)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','equipo_switch',this.value)">
+          </div>
+          <div class="field">
+            <label>Puerto switch</label>
+            <input value="${escapeAttr(s.puerto_switch)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','puerto_switch',this.value)">
+          </div>
+          <div class="field">
+            <label>ODF espejo</label>
+            <input value="${escapeAttr(s.odf_espejo)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','odf_espejo',this.value)">
+          </div>
+
+          <div class="field">
+            <label>ODF salida</label>
+            <input value="${escapeAttr(s.odf_salida)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','odf_salida',this.value)">
+          </div>
+          <div class="field">
+            <label>Puerto ODF salida</label>
+            <input value="${escapeAttr(s.puerto_odf_salida)}" oninput="actualizarCampoServicioMasivo('${s._local_id}','puerto_odf_salida',this.value)">
+          </div>
+          <div class="field span-2">
+            <label>Fuente de autollenado</label>
+            <input value="${escapeAttr(s.fuente||'Manual')}" readonly>
+          </div>
+        </div>
+        <div class="massive-service-actions">
+          <button type="button" class="small-btn info" onclick="actualizarServicioMasivoDesdeNodo('${s._local_id}')">↻ Buscar / actualizar desde Nodo</button>
+          <button type="button" class="small-btn danger" onclick="eliminarServicioMasivo('${s._local_id}')">Eliminar servicio</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  actualizarResumenServiciosMasivos();
+  sincronizarServicioPrincipalConFormulario();
+}
+
+window.actualizarCampoServicioMasivo=function(localId,campo,valor){
+  const s=serviciosAfectadosForm.find(x=>x._local_id===localId);
+  if(!s) return;
+  s[campo]=valor;
+  if(campo==='id_cliente'){
+    s.encontrado_nodo=false;
+    s.fuente='Manual / pendiente búsqueda';
+  }
+  sincronizarServicioPrincipalConFormulario();
+  actualizarResumenServiciosMasivos();
+};
+
+window.eliminarServicioMasivo=function(localId){
+  serviciosAfectadosForm=serviciosAfectadosForm.filter(x=>x._local_id!==localId);
+  renderServiciosAfectados();
+};
+
+window.agregarServicioMasivoManual=function(){
+  serviciosAfectadosForm.push(crearServicioAfectado({fuente:'Manual'}));
+  renderServiciosAfectados();
+};
+
+window.actualizarServicioMasivoDesdeNodo=async function(localId){
+  const idx=serviciosAfectadosForm.findIndex(x=>x._local_id===localId);
+  if(idx<0) return;
+  const actual=serviciosAfectadosForm[idx];
+  const id=normalizarServicioId(actual.id_cliente);
+  if(!id){
+    alert('Primero ingresa el ID del cliente / servicio.');
+    return;
+  }
+
+  try{
+    const encontrado=await buscarServicioEnNodo(id,true);
+    encontrado._local_id=actual._local_id;
+
+    // Si la base no trae un dato, conserva cualquier valor que ya se hubiera escrito manualmente.
+    ['nombre_cliente','direccion_cliente','coordenada_cliente','demonico','equipo_switch','puerto_switch','odf_espejo','odf_salida','puerto_odf_salida'].forEach(k=>{
+      if(!encontrado[k] && actual[k]) encontrado[k]=actual[k];
+    });
+
+    serviciosAfectadosForm[idx]=encontrado;
+    renderServiciosAfectados();
+  }catch(error){
+    console.error('Error consultando Nodo:',error);
+    alert('No fue posible consultar el inventario de Nodo: '+(error.message||error));
+  }
+};
+
+window.buscarYAgregarServiciosMasivos=async function(){
+  const input=document.getElementById('massiveClientIdsInput');
+  const ids=parsearIdsServiciosMasivos(input?.value||'');
+  if(!ids.length){
+    alert('Ingresa al menos un ID de cliente / servicio.');
+    return;
+  }
+
+  const existentes=new Set(serviciosAfectadosForm.map(s=>String(s.id_cliente||'').trim().toLowerCase()).filter(Boolean));
+  const nuevos=ids.filter(id=>!existentes.has(id.toLowerCase()));
+  if(!nuevos.length){
+    alert('Todos los IDs ingresados ya están relacionados en esta falla.');
+    return;
+  }
+
+  try{
+    await cargarInventarioNodoFallas(false);
+    for(const id of nuevos){
+      const data=await buscarServicioEnNodo(id,false);
+      serviciosAfectadosForm.push(data);
+      renderServiciosAfectados();
+    }
+    if(input) input.value='';
+  }catch(error){
+    console.error(error);
+    alert('No fue posible consultar el módulo Nodo: '+(error.message||error));
+  }
+};
+
+function servicioPrincipalDesdeFormulario(){
+  const form=document.getElementById('ticketForm');
+  if(!form) return null;
+  const el=form.elements;
+  const id=String(el['id_cliente']?.value||'').trim();
+  const name=String(el['nombre_cliente']?.value||'').trim();
+  if(!id && !name) return null;
+  return crearServicioAfectado({
+    id_cliente:id,
+    nombre_cliente:name,
+    direccion_cliente:el['direccion_cliente']?.value||'',
+    coordenada_cliente:el['coordenada_cliente']?.value||'',
+    demonico:el['demonico']?.value||'',
+    equipo_switch:el['equipo_switch']?.value||'',
+    puerto_switch:el['puerto_switch']?.value||'',
+    odf_espejo:el['odf_espejo']?.value||'',
+    odf_salida:el['odf_salida']?.value||'',
+    puerto_odf_salida:el['puerto_odf_salida']?.value||'',
+    encontrado_nodo:false,
+    fuente:'Datos actuales del ticket'
+  });
+}
+
+
+function buildResumenServiciosAfectados(){
+  const form=document.getElementById('ticketForm');
+  if(!form) return '';
+
+  const esMasiva=form.elements['es_falla_masiva']?.value==='SI';
+
+  let servicios=[];
+  if(esMasiva){
+    servicios=(serviciosAfectadosForm||[]).map(s=>({
+      id_cliente:String(s?.id_cliente||'').trim(),
+      nombre_cliente:String(s?.nombre_cliente||'').trim(),
+      equipo_switch:String(s?.equipo_switch||'').trim(),
+      puerto_switch:String(s?.puerto_switch||'').trim()
+    }));
+  }else{
+    servicios=[{
+      id_cliente:String(form.elements['id_cliente']?.value||'').trim(),
+      nombre_cliente:String(form.elements['nombre_cliente']?.value||'').trim(),
+      equipo_switch:String(form.elements['equipo_switch']?.value||'').trim(),
+      puerto_switch:String(form.elements['puerto_switch']?.value||'').trim()
+    }];
+  }
+
+  servicios=servicios.filter(s=>s.id_cliente||s.nombre_cliente||s.equipo_switch||s.puerto_switch);
+
+  return servicios.map(s=>{
+    const id=s.id_cliente||'SIN ID';
+    const cliente=s.nombre_cliente||'SIN NOMBRE';
+    const equipo=s.equipo_switch||'SIN EQUIPO';
+    const puerto=s.puerto_switch||'SIN PUERTO';
+    return `${id} ${cliente} equipo: ${equipo} puerto ${puerto}`;
+  }).join('\n');
+}
+
+window.copiarResumenServiciosAfectados=async function(){
+  const texto=buildResumenServiciosAfectados();
+
+  if(!texto){
+    alert('No hay información de servicios para generar el resumen.');
+    return;
+  }
+
+  const ok=await copyToClipboardText(texto);
+
+  if(ok){
+    alert('Resumen de servicios copiado. Ya puedes pegarlo en WhatsApp, Teams o correo.');
+  }else{
+    alert('No fue posible copiar el resumen.');
+  }
+};
+
+function toggleFallaMasiva(){
+  const form=document.getElementById('ticketForm');
+  if(!form) return;
+  const activa=form.elements['es_falla_masiva']?.value==='SI';
+  const section=document.getElementById('fallaMasivaSection');
+  const singleClient=document.getElementById('singleClientSection');
+  const singleNetwork=document.getElementById('singleNetworkSection');
+
+  if(section) section.style.display=activa?'block':'none';
+  singleClient?.classList.toggle('massive-hidden',activa);
+  singleNetwork?.classList.toggle('massive-hidden',activa);
+
+  if(activa && !serviciosAfectadosForm.length){
+    const principal=servicioPrincipalDesdeFormulario();
+    if(principal) serviciosAfectadosForm=[principal];
+  }
+  if(activa) renderServiciosAfectados();
+}
+
+function validarServiciosMasivos(){
+  const form=document.getElementById('ticketForm');
+  if(!form || form.elements['es_falla_masiva']?.value!=='SI') return {ok:true};
+
+  if(!serviciosAfectadosForm.length){
+    return {ok:false,error:'Una falla masiva debe tener al menos un servicio afectado relacionado.'};
+  }
+
+  for(let i=0;i<serviciosAfectadosForm.length;i++){
+    const s=serviciosAfectadosForm[i];
+    if(!String(s.id_cliente||'').trim()){
+      return {ok:false,error:`Completa el ID del cliente del servicio afectado ${i+1}.`};
+    }
+    if(!String(s.nombre_cliente||'').trim()){
+      return {ok:false,error:`Completa el nombre del cliente del servicio afectado ${i+1}.`};
+    }
+  }
+  sincronizarServicioPrincipalConFormulario();
+  return {ok:true};
+}
+
+function esFallaMasivaRow(row){
+  return String(row?.es_falla_masiva||'').toUpperCase()==='SI' ||
+    (Array.isArray(row?.servicios_afectados) && row.servicios_afectados.length>1);
+}
+
+function getServiciosAfectadosRow(row){
+  return normalizarServiciosAfectados(row?.servicios_afectados);
+}
+
+function serviciosAfectadosTextoExcel(valor){
+  const lista=normalizarServiciosAfectados(valor);
+  return lista.map((s,i)=>[
+    `${i+1}. ${s.id_cliente||'SIN ID'} - ${s.nombre_cliente||'SIN NOMBRE'}`,
+    `Dirección: ${s.direccion_cliente||'—'}`,
+    `Coord: ${s.coordenada_cliente||'—'}`,
+    `Demónico: ${s.demonico||'—'}`,
+    `Equipo: ${s.equipo_switch||'—'}`,
+    `Puerto: ${s.puerto_switch||'—'}`,
+    `ODF espejo: ${s.odf_espejo||'—'}`,
+    `ODF salida: ${s.odf_salida||'—'}`,
+    `Puerto ODF salida: ${s.puerto_odf_salida||'—'}`
+  ].join(' | ')).join(' ; ');
+}
+
 
 function getRenderedTicket(index){
   const numericIndex=Number(index);
@@ -1023,7 +1865,20 @@ function updateTiempoEfectivoForm(){
 function updateDuracionForm(){const form=document.getElementById('ticketForm'); const el=form.elements; if(el['duracion_falla']) el['duracion_falla'].value=calcularDuracionTexto(el['fecha_inicio']?.value||'',el['hora_inicio']?.value||'',el['fecha_fin']?.value||'',el['hora_fin']?.value||''); updateTiempoEfectivoForm();}
 function calcularDuracionEntreDateTimes(inicio,fin){if(!inicio||!fin)return {minutos:null,texto:''}; const ini=new Date(inicio), end=new Date(fin); if(Number.isNaN(ini.getTime())||Number.isNaN(end.getTime())||end<ini)return {minutos:null,texto:''}; const dm=Math.floor((end-ini)/60000); return {minutos:dm,texto:formatearMinutos(dm)}}
 function formatearMinutos(dm){dm=Number(dm)||0; const d=Math.floor(dm/1440), h=Math.floor((dm%1440)/60), m=dm%60; const p=[]; if(d)p.push(`${d} d`); if(h||d)p.push(`${h} h`); p.push(`${m} min`); return p.join(' ')}
-const MOTIVOS_TIEMPO_MUERTO=['Acceso a cliente','Acompañamiento','Posiciones en ODF','Vigilancia','Factor climático o desastre natural','Orden público'];
+const MOTIVOS_TIEMPO_MUERTO=[
+  'Acceso a cliente',
+  'Acompañamiento',
+  'Gestión NOC',
+  'Posiciones en ODF',
+  'Vigilancia',
+  'Gestión de permisos / autorización',
+  'Ventana de mantenimiento / autorización',
+  'Espera de material / repuesto',
+  'Disponibilidad de cuadrilla',
+  'Gestión de tercero / proveedor',
+  'Factor climático o desastre natural',
+  'Orden público'
+];
 let tiemposMuertosForm=[];
 function crearRangoTiempoMuerto(data={}){return {id:data.id||`tm_${Date.now()}_${Math.random().toString(16).slice(2)}`,inicio:toDateTimeLocalValue(data.inicio||data.tiempo_muerto_inicio||''),fin:toDateTimeLocalValue(data.fin||data.tiempo_muerto_fin||''),motivo:data.motivo||data.motivo_tiempo_muerto||''};}
 window.agregarRangoTiempoMuerto=function(data={}){tiemposMuertosForm.push(crearRangoTiempoMuerto(data)); renderTiemposMuertosForm();}
@@ -1632,6 +2487,8 @@ const CAMPOS_BD_YA_MOSTRADOS_EN_EXCEL = new Set([
   'id',
   'ticket',
   'motivo_ticket',
+  'es_falla_masiva',
+  'servicios_afectados',
   'estado',
   'prioridad',
   'responsable',
@@ -1691,6 +2548,9 @@ function construirFilaExcelTicket(r){
     'ID registro': r.id ?? '',
     'Ticket': r.ticket ?? '',
     'Motivo del ticket': r.motivo_ticket ?? '',
+    'Falla masiva': esFallaMasivaRow(r) ? 'SI' : 'NO',
+    'Cantidad servicios afectados': getServiciosAfectadosRow(r).length,
+    'Servicios afectados': serviciosAfectadosTextoExcel(r.servicios_afectados),
     'Estado': r.estado ?? '',
     'Prioridad': r.prioridad ?? '',
     'Responsable': r.responsable ?? '',
@@ -1825,6 +2685,7 @@ function getFilteredRows(){
       r.ticket,r.id_cliente,r.nombre_cliente,r.direccion_cliente,r.equipo_switch,
       r.demonico,r.puerto_switch,r.responsable,r.estado,r.prioridad,
       r.motivo_ticket,getTipoFallaTexto(r.tipo_falla),r.subcausa_falla,r.coord_dano,
+      serviciosAfectadosTextoExcel(r.servicios_afectados),
       formatDateTime(r.fecha_inicio,r.hora_inicio)
     ].join(' '));
     const coincideTexto=!txt||textoRegistro.includes(txt);
@@ -2080,7 +2941,69 @@ window.notificarContratistaByIndex=async function(index,event){
   );
 };
 
+function getServiciosAfectadosParaMensaje(row){
+  const lista=getServiciosAfectadosRow(row);
+  if(lista.length) return lista;
+
+  // Compatibilidad con fallas masivas antiguas que solo tengan el servicio principal.
+  if(esFallaMasivaRow(row)){
+    return [crearServicioAfectado({
+      id_cliente:row?.id_cliente,
+      nombre_cliente:row?.nombre_cliente,
+      direccion_cliente:row?.direccion_cliente,
+      coordenada_cliente:row?.coordenada_cliente,
+      demonico:row?.demonico,
+      equipo_switch:row?.equipo_switch,
+      puerto_switch:row?.puerto_switch,
+      odf_espejo:row?.odf_espejo,
+      odf_salida:row?.odf_salida,
+      puerto_odf_salida:row?.puerto_odf_salida
+    })];
+  }
+  return [];
+}
+
+function buildServiciosAfectadosMensaje(row){
+  const servicios=getServiciosAfectadosParaMensaje(row);
+  if(!servicios.length) return [];
+
+  const lineas=[
+    '',
+    `⚠️ *SERVICIOS AFECTADOS (${servicios.length})*`
+  ];
+
+  servicios.forEach((s,i)=>{
+    lineas.push('');
+    lineas.push(`*Servicio ${i+1}:*`);
+    lineas.push(`*ID cliente:* ${s.id_cliente || ''}`);
+    lineas.push(`*Nombre del cliente:* ${s.nombre_cliente || ''}`);
+    lineas.push(`*Dirección:* ${s.direccion_cliente || ''}`);
+    lineas.push(`*Coordenada cliente:* ${s.coordenada_cliente || ''}`);
+    lineas.push(`*Demónico:* ${s.demonico || ''}`);
+    lineas.push(`*Equipo / Switch:* ${s.equipo_switch || ''}`);
+    lineas.push(`*Puerto:* ${s.puerto_switch || ''}`);
+    lineas.push(`*ODF espejo:* ${s.odf_espejo || ''}`);
+    lineas.push(`*ODF salida:* ${s.odf_salida || ''}`);
+    lineas.push(`*Puerto ODF salida:* ${s.puerto_odf_salida || ''}`);
+  });
+
+  return lineas;
+}
+
 function buildMensajeInicio(row){
+  const masiva=esFallaMasivaRow(row);
+
+  if(masiva){
+    return [
+      '⚠️🚨 *Mensaje de Inicio - FALLA MASIVA* 🚨⚠️',
+      `*ID ticket:* ${row?.ticket || ''}`,
+      `*Fecha inicio:* ${formatDate(row?.fecha_inicio) || ''}`,
+      `*Hora inicio:* ${formatTime(row?.hora_inicio) || ''}`,
+      `*Responsable:* ${row?.responsable || ''}`,
+      ...buildServiciosAfectadosMensaje(row)
+    ].join('\n');
+  }
+
   return [
     '*Mensaje de Inicio:*',
     `*ID ticket:* ${row?.ticket || ''}`,
@@ -2095,10 +3018,20 @@ function buildMensajeInicio(row){
 }
 
 function buildMensajeFin(row){
-  return [
-    '*Mensaje FIN:*',
-    `*ID ticket:* ${row.ticket || ''}`,
-    `*Nombre del cliente:* ${row.nombre_cliente || ''}`,
+  const masiva=esFallaMasivaRow(row);
+  const lineas=[
+    masiva ? '⚠️🚨 *Mensaje FIN - FALLA MASIVA* 🚨⚠️' : '*Mensaje FIN:*',
+    `*ID ticket:* ${row.ticket || ''}`
+  ];
+
+  if(masiva){
+    lineas.push(...buildServiciosAfectadosMensaje(row));
+    lineas.push('');
+  }else{
+    lineas.push(`*Nombre del cliente:* ${row.nombre_cliente || ''}`);
+  }
+
+  lineas.push(
     `*Fecha inicio:* ${formatDate(row.fecha_inicio) || ''}`,
     `*Hora inicio:* ${formatTime(row.hora_inicio) || ''}`,
     `*Fecha fin:* ${formatDate(row.fecha_fin) || ''}`,
@@ -2108,13 +3041,15 @@ function buildMensajeFin(row){
     `*Medida OTDR:* ${formatDateTimeValue(row.fecha_hora_medida_otdr) || ''}`,
     `*Llegada al punto de afectación:* ${formatDateTimeValue(row.fecha_hora_llegada_afectacion) || ''}`,
     `*Tiempo muerto:* ${row.hubo_tiempo_muerto==='SI' ? (row.tiempo_muerto_total || 'Sí') : 'No'}`,
-    `*Detalle tiempos muertos:* ${formatTiemposMuertosMensaje(row)}`, 
+    `*Detalle tiempos muertos:* ${formatTiemposMuertosMensaje(row)}`,
     `*Tipo de falla:* ${getTipoFallaTexto(row.tipo_falla) || ''}`,
     `*Subcausa:* ${row.subcausa_falla || ''}`,
     `*Causa:* ${row.causa || ''}`,
     `*Solución:* ${row.solucion || ''}`,
-    `*Coord Geográfica:* ${row.coord_dano || row.coordenada_cliente || ''}`
-  ].join('\n');
+    `*Coord Geográfica de la falla:* ${row.coord_dano || row.coordenada_cliente || ''}`
+  );
+
+  return lineas.join('\n');
 }
 async function copyToClipboardText(text){
   try{
@@ -2301,7 +3236,11 @@ function renderTickets(){
       <td>${esc(formatDateTime(r.fecha_inicio,r.hora_inicio))}</td>
       <td><div class="title">${esc(r.ticket)}</div></td>
       <td>${esc(r.id_cliente||'')}</td>
-      <td><div class="title">${esc(r.nombre_cliente||'')}</div><div class="desc">${esc(r.direccion_cliente||'')}</div></td>
+      <td>
+        <div class="title">${esc(r.nombre_cliente||'')}</div>
+        <div class="desc">${esc(r.direccion_cliente||'')}</div>
+        ${esFallaMasivaRow(r)?`<span class="massive-badge">⚠ FALLA MASIVA · ${getServiciosAfectadosRow(r).length} servicio(s)</span>`:''}
+      </td>
       <td><div class="title">${esc(r.equipo_switch||'')}</div><div class="desc">${esc(r.demonico||'')}</div></td>
       <td><div>${esc(r.puerto_switch||'')}</div><div class="desc">ODF ${esc(r.odf_salida||'')} / P ${esc(r.puerto_odf_salida||'')}</div></td>
       <td>${esc(r.responsable||'')}</td>
@@ -2465,6 +3404,7 @@ window.openTicketModal=function(row=null){
     form.reset();
     tiemposMuertosForm=[];
     tiemposMuertosContratistaForm=[];
+    serviciosAfectadosForm=[];
     if(msg) msg.textContent='';
     if(el['id']) el['id'].value='';
 
@@ -2487,6 +3427,28 @@ window.openTicketModal=function(row=null){
       ['fecha_hora_medida_otdr','fecha_hora_llegada_afectacion'].forEach(k=>{
         if(el[k]) asignarValorFormularioSeguro(el[k],row[k]);
       });
+
+      const esMasiva=
+        String(row.es_falla_masiva||'').toUpperCase()==='SI' ||
+        (Array.isArray(row.servicios_afectados) && row.servicios_afectados.length>1);
+      if(el['es_falla_masiva']) el['es_falla_masiva'].value=esMasiva?'SI':'NO';
+      serviciosAfectadosForm=normalizarServiciosAfectados(row.servicios_afectados);
+      if(esMasiva && !serviciosAfectadosForm.length){
+        const principal=crearServicioAfectado({
+          id_cliente:row.id_cliente,
+          nombre_cliente:row.nombre_cliente,
+          direccion_cliente:row.direccion_cliente,
+          coordenada_cliente:row.coordenada_cliente,
+          demonico:row.demonico,
+          equipo_switch:row.equipo_switch,
+          puerto_switch:row.puerto_switch,
+          odf_espejo:row.odf_espejo,
+          odf_salida:row.odf_salida,
+          puerto_odf_salida:row.puerto_odf_salida,
+          fuente:'Registro anterior'
+        });
+        if(principal.id_cliente || principal.nombre_cliente) serviciosAfectadosForm=[principal];
+      }
 
       let rangos=normalizarListaTiemposMuertos(row.tiempos_muertos);
 
@@ -2549,6 +3511,8 @@ window.openTicketModal=function(row=null){
       }
     }else{
       if(el['hubo_tiempo_muerto']) el['hubo_tiempo_muerto'].value='NO';
+      if(el['es_falla_masiva']) el['es_falla_masiva'].value='NO';
+      serviciosAfectadosForm=[];
       if(el['reporte_contratista']) el['reporte_contratista'].value='NO';
       if(el['hubo_tiempo_muerto_contratista']) el['hubo_tiempo_muerto_contratista'].value='NO';
       updateSubcausaOptions();
@@ -2556,6 +3520,8 @@ window.openTicketModal=function(row=null){
     }
 
     try{
+      toggleFallaMasiva();
+      if(serviciosAfectadosForm.length) renderServiciosAfectados();
       toggleTiempoMuertoFields();
       if(tiemposMuertosForm.length) renderTiemposMuertosForm();
       toggleGestionContratista();
@@ -2593,6 +3559,7 @@ document.getElementById('historyModal').addEventListener('click', function(e){ i
 document.addEventListener('change',e=>{
   if(!e.target) return;
   if(e.target.name==='estado') updateRequiredFieldsForClose();
+  if(e.target.name==='es_falla_masiva') toggleFallaMasiva();
   if(e.target.name==='hubo_tiempo_muerto') toggleTiempoMuertoFields();
   if(e.target.name==='reporte_contratista') toggleGestionContratista();
   if(e.target.name==='hubo_tiempo_muerto_contratista') toggleTiempoMuertoContratistaFields();
@@ -2618,6 +3585,17 @@ document.getElementById('ticketForm').addEventListener('submit', async function(
   msg.textContent='';
   try{
     const client=await resolveClient();
+
+    const validacionMasiva=validarServiciosMasivos();
+    if(!validacionMasiva.ok){
+      msg.textContent=validacionMasiva.error;
+      msg.style.color='#fecaca';
+      document.getElementById('fallaMasivaSection')?.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+
+    sincronizarServicioPrincipalConFormulario();
+
     const fechaInicio=el['fecha_inicio']?.value||'', horaInicio=el['hora_inicio']?.value||'', fechaFin=el['fecha_fin']?.value||'', horaFin=el['hora_fin']?.value||'';
     const estadoTicket=el['estado']?.value||'ABIERTO';
     const requiereCoord=estadoTicket==='CERRADO';
@@ -2697,7 +3675,7 @@ document.getElementById('ticketForm').addEventListener('submit', async function(
     const tiempoEfectivoContratistaMin=reporteContratista && duracionGestionContratistaMin!==null
       ? Math.max(0,duracionGestionContratistaMin-tmContratista.minutos)
       : null;
-    const payload={ticket:(el['ticket']?.value||'').trim(),id_cliente:(el['id_cliente']?.value||'').trim()||null,nombre_cliente:(el['nombre_cliente']?.value||'').trim(),direccion_cliente:(el['direccion_cliente']?.value||'').trim()||null,coordenada_cliente:(el['coordenada_cliente']?.value||'').trim()||null,demonico:(el['demonico']?.value||'').trim()||null,equipo_switch:(el['equipo_switch']?.value||'').trim()||null,puerto_switch:(el['puerto_switch']?.value||'').trim()||null,odf_espejo:(el['odf_espejo']?.value||'').trim()||null,odf_salida:(el['odf_salida']?.value||'').trim()||null,puerto_odf_salida:(el['puerto_odf_salida']?.value||'').trim()||null,responsable:(el['responsable']?.value||'').trim()||null,fecha_inicio:fechaInicio,hora_inicio:horaInicio,fecha_fin:fechaFin||null,hora_fin:horaFin||null,duracion_falla_minutos:durMin,duracion_falla:el['duracion_falla']?.value||null,estado:estadoTicket,prioridad:el['prioridad']?.value||'MEDIA',motivo_ticket:(el['motivo_ticket']?.value||'').trim()||null,tipo_falla:(el['tipo_falla']?.value||'').trim()||null,subcausa_falla:(el['subcausa_falla']?.value||'').trim()||null,causa:(el['causa']?.value||'').trim()||null,solucion:(el['solucion']?.value||'').trim()||null,coord_dano:coordFallaNormalizada,fecha_hora_medida_otdr:localDateTimeToBogotaISO(el['fecha_hora_medida_otdr']?.value)||null,fecha_hora_llegada_afectacion:localDateTimeToBogotaISO(el['fecha_hora_llegada_afectacion']?.value)||null,hubo_tiempo_muerto:huboTiempoMuerto?'SI':'NO',tiempos_muertos:huboTiempoMuerto?tm.rangos:[],tiempo_muerto_inicio:huboTiempoMuerto?(primerRango.inicio||null):null,tiempo_muerto_fin:huboTiempoMuerto?(primerRango.fin||null):null,tiempo_muerto_minutos:huboTiempoMuerto?tm.minutos:0,tiempo_muerto_total:huboTiempoMuerto?tm.texto:null,motivo_tiempo_muerto:huboTiempoMuerto?(primerRango.motivo||null):null,reporte_contratista:reporteContratista?'SI':'NO',fecha_hora_reporte_contratista:reporteContratista?localDateTimeToBogotaISO(el['fecha_hora_reporte_contratista']?.value):null,fecha_hora_fin_gestion_contratista:reporteContratista?localDateTimeToBogotaISO(el['fecha_hora_fin_gestion_contratista']?.value):null,duracion_gestion_contratista_minutos:reporteContratista?duracionGestionContratistaMin:null,duracion_gestion_contratista:reporteContratista&&duracionGestionContratistaMin!==null?minutosTexto(duracionGestionContratistaMin):null,hubo_tiempo_muerto_contratista:huboTiempoMuertoContratista?'SI':'NO',tiempos_muertos_contratista:huboTiempoMuertoContratista?tmContratista.rangos:[],tiempo_muerto_contratista_minutos:huboTiempoMuertoContratista?tmContratista.minutos:0,tiempo_muerto_contratista_total:huboTiempoMuertoContratista?tmContratista.texto:null,tiempo_efectivo_contratista_minutos:reporteContratista?tiempoEfectivoContratistaMin:null,tiempo_efectivo_contratista:reporteContratista&&tiempoEfectivoContratistaMin!==null?minutosTexto(tiempoEfectivoContratistaMin):null,observacion:(el['observacion']?.value||'').trim()||null};
+    const payload={ticket:(el['ticket']?.value||'').trim(),id_cliente:(el['id_cliente']?.value||'').trim()||null,nombre_cliente:(el['nombre_cliente']?.value||'').trim(),direccion_cliente:(el['direccion_cliente']?.value||'').trim()||null,coordenada_cliente:(el['coordenada_cliente']?.value||'').trim()||null,demonico:(el['demonico']?.value||'').trim()||null,equipo_switch:(el['equipo_switch']?.value||'').trim()||null,puerto_switch:(el['puerto_switch']?.value||'').trim()||null,odf_espejo:(el['odf_espejo']?.value||'').trim()||null,odf_salida:(el['odf_salida']?.value||'').trim()||null,puerto_odf_salida:(el['puerto_odf_salida']?.value||'').trim()||null,responsable:(el['responsable']?.value||'').trim()||null,fecha_inicio:fechaInicio,hora_inicio:horaInicio,fecha_fin:fechaFin||null,hora_fin:horaFin||null,duracion_falla_minutos:durMin,duracion_falla:el['duracion_falla']?.value||null,estado:estadoTicket,prioridad:el['prioridad']?.value||'MEDIA',motivo_ticket:(el['motivo_ticket']?.value||'').trim()||null,es_falla_masiva:el['es_falla_masiva']?.value==='SI'?'SI':'NO',servicios_afectados:el['es_falla_masiva']?.value==='SI'?serviciosAfectadosForm.map(limpiarServicioParaGuardar):[],tipo_falla:(el['tipo_falla']?.value||'').trim()||null,subcausa_falla:(el['subcausa_falla']?.value||'').trim()||null,causa:(el['causa']?.value||'').trim()||null,solucion:(el['solucion']?.value||'').trim()||null,coord_dano:coordFallaNormalizada,fecha_hora_medida_otdr:localDateTimeToBogotaISO(el['fecha_hora_medida_otdr']?.value)||null,fecha_hora_llegada_afectacion:localDateTimeToBogotaISO(el['fecha_hora_llegada_afectacion']?.value)||null,hubo_tiempo_muerto:huboTiempoMuerto?'SI':'NO',tiempos_muertos:huboTiempoMuerto?tm.rangos:[],tiempo_muerto_inicio:huboTiempoMuerto?(primerRango.inicio||null):null,tiempo_muerto_fin:huboTiempoMuerto?(primerRango.fin||null):null,tiempo_muerto_minutos:huboTiempoMuerto?tm.minutos:0,tiempo_muerto_total:huboTiempoMuerto?tm.texto:null,motivo_tiempo_muerto:huboTiempoMuerto?(primerRango.motivo||null):null,reporte_contratista:reporteContratista?'SI':'NO',fecha_hora_reporte_contratista:reporteContratista?localDateTimeToBogotaISO(el['fecha_hora_reporte_contratista']?.value):null,fecha_hora_fin_gestion_contratista:reporteContratista?localDateTimeToBogotaISO(el['fecha_hora_fin_gestion_contratista']?.value):null,duracion_gestion_contratista_minutos:reporteContratista?duracionGestionContratistaMin:null,duracion_gestion_contratista:reporteContratista&&duracionGestionContratistaMin!==null?minutosTexto(duracionGestionContratistaMin):null,hubo_tiempo_muerto_contratista:huboTiempoMuertoContratista?'SI':'NO',tiempos_muertos_contratista:huboTiempoMuertoContratista?tmContratista.rangos:[],tiempo_muerto_contratista_minutos:huboTiempoMuertoContratista?tmContratista.minutos:0,tiempo_muerto_contratista_total:huboTiempoMuertoContratista?tmContratista.texto:null,tiempo_efectivo_contratista_minutos:reporteContratista?tiempoEfectivoContratistaMin:null,tiempo_efectivo_contratista:reporteContratista&&tiempoEfectivoContratistaMin!==null?minutosTexto(tiempoEfectivoContratistaMin):null,observacion:(el['observacion']?.value||'').trim()||null};
     let result; const rowId=el['id']?.value||'';
     if(rowId){
       const oldRow=ticketRows.find(x=>String(x.id)===String(rowId))||{};
@@ -2711,7 +3689,16 @@ document.getElementById('ticketForm').addEventListener('submit', async function(
       await logTicketAudit({...payload,id:result.data.id},'CREACION','Ticket creado.');
     }
     msg.textContent='Registro guardado correctamente'; msg.style.color='#86efac'; closeTicketModal(); await loadTickets();
-  }catch(err){ console.error(err); msg.textContent='Error guardando: '+(err.message||err); msg.style.color='#fecaca'; }
+  }catch(err){
+    console.error(err);
+    const detalle=String(err?.message||err||'');
+    if(/es_falla_masiva|servicios_afectados/i.test(detalle) && /column|schema cache|does not exist/i.test(detalle)){
+      msg.textContent='Falta actualizar la estructura de Supabase para fallas masivas. Ejecuta el archivo SQL_falla_masiva_om_tickets.sql en el SQL Editor y luego vuelve a guardar.';
+    }else{
+      msg.textContent='Error guardando: '+detalle;
+    }
+    msg.style.color='#fecaca';
+  }
 });
 
 window.changeTicketStatusByIndex=async function(index,estado,selectEl=null,event=null){
@@ -2756,6 +3743,21 @@ function getCamposFaltantesParaCerrarRow(row){
 window.changeTicketStatus=async function(id,estado,selectEl=null){
   try{
     const client=await resolveClient(); const row=findTicketById(id); const prev=row?.estado||'';
+    if(estado==='CERRADO' && esFallaMasivaRow(row)){
+      const servicios=getServiciosAfectadosRow(row);
+      if(!servicios.length){
+        alert('No puedes cerrar una falla masiva sin relacionar los servicios afectados. Abre Editar y agrega al menos un servicio.');
+        if(selectEl) selectEl.value=prev;
+        return;
+      }
+      const incompleto=servicios.findIndex(s=>!String(s.id_cliente||'').trim() || !String(s.nombre_cliente||'').trim());
+      if(incompleto>=0){
+        alert(`El servicio afectado ${incompleto+1} no tiene ID y nombre completos. Abre Editar y completa la información.`);
+        if(selectEl) selectEl.value=prev;
+        return;
+      }
+    }
+
     if(estado==='CERRADO'){
       const faltantes=getCamposFaltantesParaCerrarRow(row);
       if(faltantes.length){
