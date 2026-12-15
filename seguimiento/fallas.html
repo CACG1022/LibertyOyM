@@ -544,13 +544,62 @@ body.sidebar-hidden .table-horizontal-scroll{
 .single-lookup-status[data-kind="warn"]{color:#fde68a;border-color:rgba(245,158,11,.35)}
 .single-lookup-status[data-kind="error"]{color:#fecaca;border-color:rgba(239,68,68,.35)}
 .single-lookup-status[hidden]{display:none!important}
+
+/* Localizador OTDR: panel independiente del formulario */
+#ticketModal{z-index:200;gap:0;padding:12px;align-items:center}
+#ticketModal>.ticket-workspace{display:flex;align-items:center;width:min(1228px,100%);max-width:100%;min-width:0;position:relative;gap:0}
+#ticketModal>.ticket-workspace>.modal{flex:1 1 auto;min-width:0;width:auto;max-height:calc(100dvh - 24px);height:auto}
+#ticketModal .detect-cut-tab{flex:0 0 38px;min-height:162px;padding:12px 8px;background:linear-gradient(180deg,#0891b2,#0f766e);border:1px solid #22d3ee;color:#fff;border-radius:0 12px 12px 0;font-weight:800;writing-mode:vertical-rl;transform:rotate(180deg);cursor:pointer;letter-spacing:.6px;box-shadow:0 6px 18px #0005}
+#ticketModal .detect-cut-tab:hover{filter:brightness(1.18)}
+#ticketModal.cut-open>.ticket-workspace{width:100%;align-items:stretch;gap:10px;max-height:calc(100dvh - 24px)}
+#ticketModal.cut-open>.ticket-workspace>.modal{flex:1 1 64%;max-width:none;overflow:auto}
+#ticketModal.cut-open .detect-cut-tab{display:none}
+#cutPanel{display:none;flex:0 0 36%;min-width:340px;max-height:calc(100dvh - 24px);border:1px solid #155e75;border-radius:18px;background:#08152c;overflow:auto;box-shadow:0 14px 32px #0006;padding:12px;gap:10px;flex-direction:column;min-height:0}
+#ticketModal.cut-open #cutPanel{display:flex}
+#cutPanel .cut-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cutPanel h3{font-size:16px;margin:0;color:#a5f3fc}
+#cutPanel .cut-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#cutPanel .cut-controls>button,#cutPanel .cut-file{min-height:34px;padding:8px 10px;font-size:12px;cursor:pointer}
+#cutPanel .cut-select,#cutPanel input[type=number]{width:100%;min-width:0;background:#0c1830;color:white;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:14px}
+#cutPanel .cut-caption{font-size:12px;color:#a5b4c8;line-height:1.45}
+#cutPanel .cut-status{font-size:12px;color:#bae6fd;line-height:1.45;overflow-wrap:anywhere}
+#cutPanel .cut-map-wrap{position:relative;flex:1 1 400px;min-height:260px;overflow:hidden;border:1px solid var(--border);border-radius:12px}
+#cutMap{width:100%;height:100%;min-height:260px;background:#102239}
+#cutMapEmpty{position:absolute;z-index:500;left:12px;right:12px;top:12px;padding:9px;background:#08152cee;color:#e2e8f0;font-size:12px;border-radius:8px;pointer-events:none}
+#cutPanel .cut-measures{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cutPanel .cut-measures label{font-size:12px;color:#cfe0ff;display:block}
+#cutPanel .cut-measures input{margin-top:4px}
+#cutPanel .cut-primary{background:#0e7490;color:white;border-color:#22d3ee}
+#cutPanel button:disabled{opacity:.45;cursor:not-allowed}
+#cutPanel .cut-otdr-dot{width:22px;height:22px;border-radius:50%;background:#ef4444;border:4px solid white;box-shadow:0 0 0 4px #ef444455,0 2px 10px #000}
+#cutPanel .cut-otdr-label{background:#7f1d1d;color:white;border:1px solid #fecaca;font-weight:800}
+#cutPanel .leaflet-control-layers{color:#172033}
+#cutPanel.cut-fullscreen{position:fixed;inset:8px;z-index:260;max-height:none;min-width:0;max-width:none}
+#ticketModal .cut-inline{color:#a5f3fc;border-color:#0891b2;background:#0891b222}
+@media(max-width:1000px){#ticketModal.cut-open>.ticket-workspace>.modal{flex:1 1 55%}#cutPanel{flex-basis:45%;min-width:310px}}
+@media(max-width:760px){#ticketModal{padding:0}#ticketModal>.ticket-workspace{width:100%;height:100dvh}#ticketModal>.ticket-workspace>.modal{height:100dvh;max-height:100dvh;border-radius:0}#ticketModal .detect-cut-tab{flex-basis:34px;min-height:140px;font-size:11px}#ticketModal.cut-open>.ticket-workspace{max-height:100dvh;gap:0}#cutPanel{position:absolute;inset:0;z-index:40;max-height:100dvh;min-width:0;border-radius:0}#cutPanel .cut-map-wrap{min-height:220px}#cutMap{min-height:220px}#ticketModal .modal-header-actions{flex-wrap:wrap}#cutPanel.cut-fullscreen{inset:0}}
+
+/* Un selector de ruta independiente en cada servicio afectado. */
+#ticketModal.massive-cut-mode .detect-cut-tab{display:none}
+.massive-service-cut-wrap{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:center;min-width:0;gap:0}
+.massive-service-cut-wrap>.massive-service-card{min-width:0}
+#ticketModal .service-cut-tab{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);justify-self:stretch;min-height:156px;padding:10px 7px;border:1px solid #22d3ee;border-radius:10px 0 0 10px;background:linear-gradient(180deg,#0891b2,#0f766e);color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;cursor:pointer;white-space:nowrap}
+#ticketModal .service-cut-tab:hover{filter:brightness(1.18)}
+#ticketModal .service-cut-tab[aria-pressed="true"]{background:#155e75;outline:2px solid #67e8f9;outline-offset:1px;color:#cffafe}
+.massive-service-cut-wrap.cut-selected>.massive-service-card{box-shadow:0 0 0 2px #22d3ee;}
+#cutActiveService{font-weight:700;color:#a5f3fc;overflow-wrap:anywhere}
+@media(max-width:760px){.massive-service-cut-wrap{grid-template-columns:minmax(0,1fr) 30px}#ticketModal .service-cut-tab{padding:8px 4px;min-height:140px;font-size:10px}}
 </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <button id="sidebarToggle" class="sidebar-toggle" type="button" onclick="toggleSidebar()">☰</button>
 <div id="root"></div>
 
 <div id="ticketModal" class="modal-backdrop">
+  <div class="ticket-workspace">
   <div class="modal">
     <div class="modal-header">
       <div>
@@ -740,6 +789,20 @@ También puedes separar los IDs por coma o punto y coma."></textarea>
       </div>
       <div id="ticketMsg" class="footer-note"></div>
     </form>
+  </div>
+  <button type="button" class="detect-cut-tab" onclick="abrirDetectorCorte()" title="Ver ruta del cliente y localizar una posible falla OTDR">DETECTAR CORTE</button>
+  <aside id="cutPanel" aria-label="Detector de corte OTDR">
+    <div class="cut-head"><div><h3>Detectar corte · OTDR</h3><div class="cut-caption" id="cutActiveService">Ruta geográfica del servicio</div></div><button type="button" class="close-btn" onclick="cerrarDetectorCorte()" aria-label="Cerrar mapa">✕</button></div>
+    <label class="cut-caption" for="cutServiceSelect">Servicio a analizar</label>
+    <select id="cutServiceSelect" class="cut-select"></select>
+    <div id="cutMapStatus" class="cut-status" role="status">Selecciona un servicio.</div>
+    <div class="cut-controls"><button class="small-btn info" type="button" id="cutExpand">⛶ Ampliar mapa</button><button class="small-btn" type="button" id="cutReload">↻ Recargar KMZ GitHub</button><label class="small-btn cut-file">Cargar KMZ/KML<input id="cutFile" type="file" accept=".kmz,.kml" hidden></label></div>
+    <div class="cut-map-wrap"><div id="cutMap"></div><div id="cutMapEmpty">Cargando ruta…</div></div>
+    <div class="cut-measures"><label>Distancia OTDR (m)<input id="cutDistance" type="number" min="0" step="0.1" placeholder="500"></label><label>Exceso fibra (%)<input id="cutExcess" type="number" min="0" max="80" step="1" value="30"></label></div>
+    <label class="cut-caption" for="cutDirection">Origen de medición (verifica A/B en el mapa)</label><select id="cutDirection" class="cut-select"><option value="node">Desde nodo (A)</option><option value="client">Desde cliente (B)</option></select>
+    <div class="cut-controls"><button type="button" class="small-btn cut-primary" id="cutLocate">📍 Ubicar falla</button><button type="button" class="small-btn" id="cutCopy" disabled>📋 Copiar ubicación para WhatsApp</button><button type="button" class="small-btn" id="cutApply" disabled>Usar coordenada en ticket</button><button type="button" class="small-btn" id="cutClear">Limpiar</button></div>
+    <div id="cutInfo" class="cut-status" aria-live="polite">Distancia en mapa = OTDR / (1 + exceso / 100). Ubicación estimada, sujeta a validación en campo.</div>
+  </aside>
   </div>
 </div>
 
@@ -1450,7 +1513,7 @@ function renderServiciosAfectados(){
 
   list.innerHTML=serviciosAfectadosForm.map((s,i)=>{
     const found=!!s.encontrado_nodo;
-    return `<div class="massive-service-card ${found?'found':'manual'}">
+    return `<div class="massive-service-cut-wrap"><div class="massive-service-card ${found?'found':'manual'}">
       <div class="massive-service-head">
         <div>
           <div class="massive-service-title">Servicio ${i+1} · ${esc(s.id_cliente||'SIN ID')}</div>
@@ -1512,7 +1575,7 @@ function renderServiciosAfectados(){
           <button type="button" class="small-btn danger" onclick="eliminarServicioMasivo('${s._local_id}')">Eliminar servicio</button>
         </div>
       </div>
-    </div>`;
+    </div><button type="button" class="service-cut-tab" data-cut-key="${escapeAttr(s._local_id)}" aria-pressed="false" aria-label="Detectar corte del servicio ${i+1}: ${escapeAttr(s.id_cliente||'sin ID')}" title="Detectar corte · ${escapeAttr(s.id_cliente||'sin ID')}" onclick="abrirDetectorCorte(this.dataset.cutKey)">DETECTAR CORTE</button></div>`;
   }).join('');
 
   actualizarResumenServiciosMasivos();
@@ -1680,6 +1743,7 @@ function toggleFallaMasiva(){
   const singleClient=document.getElementById('singleClientSection');
   const singleNetwork=document.getElementById('singleNetworkSection');
 
+  document.getElementById('ticketModal')?.classList.toggle('massive-cut-mode',activa);
   if(section) section.style.display=activa?'block':'none';
   singleClient?.classList.toggle('massive-hidden',activa);
   singleNetwork?.classList.toggle('massive-hidden',activa);
@@ -3511,6 +3575,7 @@ window.crearCarpetaCorrectivoDesdeFormulario=async function(){
 };
 
 window.openTicketModal=function(row=null){
+  window.cerrarDetectorCorte?.();
   const modal=document.getElementById('ticketModal');
   const form=document.getElementById('ticketForm');
   const msg=document.getElementById('ticketMsg');
@@ -3673,7 +3738,7 @@ window.openTicketModal=function(row=null){
     }
   }
 };
-window.closeTicketModal=function(){ cancelarConsultaIndividual(); document.getElementById('ticketModal').classList.remove('show'); }
+window.closeTicketModal=function(){ window.cerrarDetectorCorte?.(); cancelarConsultaIndividual(); document.getElementById('ticketModal').classList.remove('show'); }
 document.getElementById('ticketModal').addEventListener('click', function(e){ if(e.target.id==='ticketModal'){ /* no cerrar */ } });
 
 window.closeHistoryModal=function(){ document.getElementById('historyModal').classList.remove('show'); }
@@ -4036,6 +4101,189 @@ setInterval(()=>{
 
 
 
+<script>
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+    const QR_DEFAULT_KMZ='https://raw.githubusercontent.com/CACG1022/LibertyOyM/main/RED%20VILLAVICENCIO-V2.kmz';
+    const QR_KMZ_DB='nodo_qr_kmz_cache_v1', QR_KMZ_STORE='files', QR_KMZ_KEY='villavicencio';
+    function qrKmzDb(){
+      return new Promise((resolve,reject)=>{
+        const req=indexedDB.open(QR_KMZ_DB,1);
+        req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(QR_KMZ_STORE))req.result.createObjectStore(QR_KMZ_STORE)};
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
+    }
+    async function qrSaveKmzBlob(blob){
+      try{const db=await qrKmzDb();await new Promise((res,rej)=>{const tx=db.transaction(QR_KMZ_STORE,'readwrite');tx.objectStore(QR_KMZ_STORE).put(blob,QR_KMZ_KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){console.warn('No se pudo guardar KMZ',e)}
+    }
+    async function qrLoadSavedKmzBlob(){
+      try{const db=await qrKmzDb();const v=await new Promise((res,rej)=>{const r=db.transaction(QR_KMZ_STORE,'readonly').objectStore(QR_KMZ_STORE).get(QR_KMZ_KEY);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});db.close();return v}catch(e){return null}
+    }
+    async function getQrFaultAddress(lat,lng){
+      try{
+        // Geocodificación inversa para obtener una dirección aproximada del punto.
+        const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1&accept-language=es`;
+        const r=await fetch(url,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(3500)});
+        if(!r.ok)throw new Error(`HTTP ${r.status}`);
+        const d=await r.json();
+        const a=d?.address||{};
+
+        // Construye una dirección corta y operativa:
+        // vía + número predial (si existe) + barrio/sector.
+        const via=String(
+          a.road || a.pedestrian || a.residential || a.footway ||
+          a.path || a.cycleway || a.highway || ''
+        ).trim();
+
+        const numero=String(a.house_number||'').trim();
+
+        // En Colombia Nominatim puede guardar el barrio/sector en distintos campos.
+        const barrio=String(
+          a.neighbourhood || a.suburb || a.quarter ||
+          a.residential || a.hamlet || ''
+        ).trim();
+
+        const partes=[];
+        let lineaVia=via;
+        if(numero && lineaVia){
+          // Si el número ya viene con # no lo duplica.
+          lineaVia += numero.startsWith('#') ? ` ${numero}` : ` # ${numero}`;
+        }else if(numero){
+          lineaVia=numero.startsWith('#') ? numero : `# ${numero}`;
+        }
+        if(lineaVia)partes.push(lineaVia);
+        if(barrio && barrio.toLowerCase()!==via.toLowerCase())partes.push(`Barrio ${barrio}`);
+
+        // Si no hay componentes estructurados, usa una versión corta del display_name.
+        if(!partes.length){
+          const raw=String(d?.display_name||'').split(',').map(x=>x.trim()).filter(Boolean);
+          return raw.slice(0,2).join(', ');
+        }
+        return partes.join(', ');
+      }catch(e){
+        console.warn('No se pudo obtener dirección de la falla:',e);
+        return '';
+      }
+    }
+
+
+let map=null, geojson=null, loading=null, revision=0, routeLayer=null, endpoints=null, marker=null, point=null, activeRoute=[], activeService='', activeKey='', requestedIdentity='', maxGap=0;
+const panel=$('cutPanel'), modal=$('ticketModal');
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+const status=(t,error=false)=>{ $('cutMapStatus').textContent=t; $('cutMapStatus').style.color=error?'#fca5a5':'#bae6fd'; };
+const info=t=>{$('cutInfo').textContent=t;};
+function showEmpty(t){$('cutMapEmpty').textContent=t;$('cutMapEmpty').hidden=!t;}
+function clearPoint(){if(marker&&map)map.removeLayer(marker);marker=null;point=null;$('cutCopy').disabled=true;$('cutApply').disabled=true;info('Ubicación estimada: ingresa distancia OTDR y verifica el origen de la medición.');}
+function clearRoute(){clearPoint();if(routeLayer&&map)map.removeLayer(routeLayer);if(endpoints&&map)map.removeLayer(endpoints);routeLayer=null;endpoints=null;activeRoute=[];activeService='';activeKey='';maxGap=0;}
+function resizeMap(fit=false){if(!map||!modal.classList.contains('cut-open'))return;map.invalidateSize({pan:false});if(fit&&routeLayer&&routeLayer.getBounds().isValid())map.fitBounds(routeLayer.getBounds(),{padding:[24,24],maxZoom:18});}
+function initMap(){if(map)return true;if(!window.L){status('No cargó Leaflet. Comprueba Internet y vuelve a abrir el mapa.',true);return false;}
+ map=L.map('cutMap').setView([4.142,-73.6266],12);
+ const hybrid=L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',{subdomains:['mt0','mt1','mt2','mt3'],maxZoom:21,attribution:'Google'});
+ const satellite=L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{subdomains:['mt0','mt1','mt2','mt3'],maxZoom:21,attribution:'Google'});
+ const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,attribution:'Esri'});
+ hybrid.addTo(map);L.control.layers({'Google Híbrido':hybrid,'Google Satélite':satellite,'Satélite Esri':esri}).addTo(map);
+ if(window.ResizeObserver)new ResizeObserver(()=>resizeMap(false)).observe($('cutMap'));
+ return true;
+}
+function parseKml(text){
+ const xml=new DOMParser().parseFromString(text,'text/xml');if(xml.querySelector('parsererror'))throw Error('KML inválido');
+ const features=[];
+ for(const pm of xml.getElementsByTagNameNS('*','Placemark')){
+  const parts=[pm.textContent||''];let parent=pm.parentElement;
+  while(parent){if(['Document','Folder'].includes(parent.localName)){const name=Array.from(parent.children).find(c=>c.localName==='name');if(name)parts.push(name.textContent);}parent=parent.parentElement;}
+  const search=parts.join(' ');
+  for(const line of pm.getElementsByTagNameNS('*','LineString')){
+   const raw=line.getElementsByTagNameNS('*','coordinates')[0]?.textContent||'';
+   const coords=raw.trim().split(/\s+/).map(s=>s.split(',').slice(0,2).map(Number)).filter(c=>c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=180&&Math.abs(c[1])<=90);
+   if(coords.length>1)features.push({type:'Feature',properties:{search},geometry:{type:'LineString',coordinates:coords}});
+  }
+ }
+ if(!features.length)throw Error('No se encontraron líneas de fibra en el KML.');return {type:'FeatureCollection',features};
+}
+async function parseFile(blob,kml=false){if(kml)return parseKml(await blob.text());if(!window.JSZip)throw Error('No cargó JSZip. Comprueba Internet.');const zip=await JSZip.loadAsync(blob);const names=Object.keys(zip.files).filter(k=>!zip.files[k].dir&&k.toLowerCase().endsWith('.kml'));const name=names.find(k=>/(^|\/)doc\.kml$/i.test(k))||names[0];if(!name)throw Error('El KMZ no contiene KML');return parseKml(await zip.files[name].async('string'));}
+async function loadDefault(force=false){if(loading)return loading;if(geojson&&!force)return geojson;status('Cargando RED VILLAVICENCIO-V2.kmz…');
+ loading=(async()=>{try{let b;try{const response=await fetch(QR_DEFAULT_KMZ,{cache:'no-store',mode:'cors'});if(!response.ok)throw Error('HTTP '+response.status);b=await response.blob();const parsed=await parseFile(b);await qrSaveKmzBlob(b);return geojson=parsed;}catch(e){b=await qrLoadSavedKmzBlob();if(!b)throw e;return geojson=await parseFile(b);}}finally{loading=null;}})();return loading;
+}
+function dist(a,b){const r=Math.PI/180;const x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 6371000*2*Math.asin(Math.sqrt(Math.min(1,x)));}
+function buildRoute(features){const parts=features.map(f=>f.geometry.coordinates.map(c=>({lat:c[1],lng:c[0]})));if(!parts.length)return [];let route=parts.shift();maxGap=0;
+ while(parts.length){let best=null;const a=route[0],b=route.at(-1);parts.forEach((p,i)=>{const x=p[0],y=p.at(-1);[[false,false,dist(b,x)],[true,false,dist(b,y)],[false,true,dist(a,y)],[true,true,dist(a,x)]].forEach(([reverse,prepend,d])=>{if(!best||d<best.d)best={i,reverse,prepend,d};});});let next=parts.splice(best.i,1)[0];if(best.reverse)next.reverse();maxGap=Math.max(maxGap,best.d);route=best.prepend?next.concat(route):route.concat(next);}
+ // Nodo ordena sus geometrías cliente -> nodo e invierte para medir desde nodo.
+ return route.reverse();
+}
+function pointAt(route,meters){let remaining=meters;for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],d=dist(a,b);if(remaining<=d){const t=d?remaining/d:0;return {lat:a.lat+(b.lat-a.lat)*t,lng:a.lng+(b.lng-a.lng)*t};}remaining-=d;}return null;}
+function routeLength(route){return route.slice(1).reduce((sum,b,i)=>sum+dist(route[i],b),0);}
+function services(){
+ const el=$('ticketForm').elements;
+ if(el.es_falla_masiva.value==='SI')return serviciosAfectadosForm.map((x,i)=>({key:String(x._local_id),id:String(x.id_cliente||'').trim(),name:x.nombre_cliente||'',number:i+1}));
+ return [{key:'single',id:String(el.id_cliente.value||'').trim(),name:el.nombre_cliente.value||''}];
+}
+function selected(){return services().find(s=>s.key===$('cutServiceSelect').value);}
+function serviceIdentity(service){return service?JSON.stringify([service.key,norm(service.id)]):'';}
+function markSelectedService(){
+ const service=selected();
+ $('cutActiveService').textContent=service?(service.number?'Servicio '+service.number+' · ':'')+(service.id||'Sin ID')+(service.name?' · '+service.name:''):'Selecciona el servicio que deseas analizar.';
+ document.querySelectorAll('#massiveServicesList .service-cut-tab').forEach(btn=>{
+  const active=modal.classList.contains('cut-open')&&service?.key===btn.dataset.cutKey;
+  btn.setAttribute('aria-pressed',String(active));btn.closest('.massive-service-cut-wrap')?.classList.toggle('cut-selected',active);
+ });
+}
+function refreshServices(preferred){
+ const sel=$('cutServiceSelect'), before=preferred==null?sel.value:String(preferred);
+ const list=services();sel.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecciona un servicio…';sel.append(placeholder);
+ for(const service of list){const opt=document.createElement('option');opt.value=service.key;opt.textContent=(service.number?'Servicio '+service.number+' · ':'')+(service.id||'Sin ID')+(service.name?' · '+service.name:'');sel.append(opt);}
+ sel.value=list.some(o=>o.key===before)?before:'';
+ markSelectedService();
+}
+function markEndpoints(){if(endpoints)map.removeLayer(endpoints);endpoints=L.layerGroup().addTo(map);for(const [index,label,color] of [[0,'A · Nodo (verificar)','#22c55e'],[activeRoute.length-1,'B · Cliente (verificar)','#f59e0b']]){const p=activeRoute[index];if(p)L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',fillColor:color,fillOpacity:1,weight:2}).bindTooltip(label,{permanent:true,direction:'top'}).addTo(endpoints);}}
+async function showRoute(force=false){const seq=++revision;clearRoute();const service=selected();requestedIdentity=serviceIdentity(service);markSelectedService();$('cutLocate').disabled=true;if(!service||!service.id){status(service?'Ingresa el ID del cliente en este servicio.':'Selecciona el servicio que deseas analizar.',true);showEmpty('Sin ruta seleccionada.');return;}if(!initMap())return;status('Buscando ruta de '+service.id+'…');showEmpty('Buscando ruta de '+service.id+'…');
+ try{const data=await loadDefault(force);if(seq!==revision||!modal.classList.contains('cut-open')||serviceIdentity(selected())!==serviceIdentity(service))return;const needle=norm(service.id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const pattern=new RegExp('(^|[^A-Z0-9])'+needle+'([^A-Z0-9]|$)');const matched=data.features.filter(f=>pattern.test(norm(f.properties.search)));
+ if(!matched.length){status('Sin ruta KMZ para '+service.id,true);showEmpty('No se encontró la ruta. Puedes cargar otro KMZ/KML.');return;}
+ activeRoute=buildRoute(matched);activeService=service.id;activeKey=service.key;$('cutLocate').disabled=false;routeLayer=L.geoJSON({type:'FeatureCollection',features:matched},{style:{color:'#22d3ee',weight:6,opacity:1}}).addTo(map);markEndpoints();showEmpty('');resizeMap(true);status('Ruta localizada · '+matched.length+' tramo(s) · '+Math.round(routeLength(activeRoute)).toLocaleString('es-CO')+' m · '+service.id+(maxGap>25?' · Atención: separación entre tramos de hasta '+Math.round(maxGap)+' m':''),maxGap>25);
+ }catch(e){if(seq!==revision)return;status('No fue posible cargar la ruta: '+e.message,true);showEmpty('Carga el KMZ/KML manualmente o revisa la conexión.');}}
+window.abrirDetectorCorte=function(key){
+ const massive=$('ticketForm').elements.es_falla_masiva.value==='SI';
+ modal.classList.add('cut-open');
+ // En masiva no se elige implícitamente el primer servicio.
+ refreshServices(key==null?(massive?'':'single'):key);
+ showRoute();requestAnimationFrame(()=>resizeMap(true));
+};
+window.cerrarDetectorCorte=function(){++revision;requestedIdentity='';modal.classList.remove('cut-open');panel.classList.remove('cut-fullscreen');$('cutExpand').textContent='⛶ Ampliar mapa';clearRoute();$('cutServiceSelect').value='';markSelectedService();};
+$('cutServiceSelect').addEventListener('change',()=>showRoute());
+$('cutReload').addEventListener('click',()=>showRoute(true));
+$('cutFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const seq=++revision;clearRoute();status('Leyendo '+f.name+'…');try{if(loading)try{await loading;}catch(_){}const parsed=await parseFile(f,/\.kml$/i.test(f.name));if(seq!==revision)return;geojson=parsed;await showRoute();}catch(err){if(seq===revision){status('Error: '+err.message,true);showEmpty('No se pudo cargar el archivo.');}}finally{e.target.value='';}});
+$('cutExpand').addEventListener('click',()=>{const full=panel.classList.toggle('cut-fullscreen');$('cutExpand').textContent=full?'✕ Reducir mapa':'⛶ Ampliar mapa';requestAnimationFrame(()=>resizeMap(false));});
+$('cutClear').addEventListener('click',clearPoint);
+for(const id of ['cutDistance','cutExcess','cutDirection'])$(id).addEventListener('input',clearPoint);
+$('cutLocate').addEventListener('click',()=>{clearPoint();const raw=$('cutDistance').value,ex=$('cutExcess').value,d=Number(raw),pct=Number(ex);if(!raw||!ex||!Number.isFinite(d)||d<0||!Number.isFinite(pct)||pct<0||pct>80){info('Ingresa distancia válida y exceso de fibra entre 0 y 80 %.');return;}if(!activeRoute.length||!selected()||(selected().id!==activeService||selected().key!==activeKey)){info('Carga primero la ruta del servicio seleccionado.');return;}const route=$('cutDirection').value==='client'?activeRoute.slice().reverse():activeRoute;const target=d/(1+pct/100),total=routeLength(route);if(target>total+.01){info('Distancia corregida ('+Math.round(target)+' m) supera la ruta ('+Math.round(total)+' m). Revisa la medición; no se marcó un punto falso.');return;}if(maxGap>25&&!confirm('La ruta presenta discontinuidades de hasta '+Math.round(maxGap)+' m. ¿Deseas calcular una ubicación aproximada de todos modos?'))return;const p=pointAt(route,Math.min(target,total));if(!p)return;point={...p,id:activeService,meters:d,target,pct};const icon=L.divIcon({className:'',html:'<div class="cut-otdr-dot"></div>',iconSize:[22,22],iconAnchor:[11,11]});marker=L.marker([p.lat,p.lng],{icon,zIndexOffset:2000}).addTo(map).bindTooltip('Posible falla OTDR · '+d+' m · mapa ≈ '+Math.round(target)+' m',{permanent:true,direction:'top',offset:[0,-12],className:'cut-otdr-label'});map.setView([p.lat,p.lng],Math.max(map.getZoom(),18));$('cutCopy').disabled=false;$('cutApply').disabled=false;info('OTDR '+d+' m · Exceso '+pct+'% · Mapa ≈ '+Math.round(target)+' m · '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+' · Verificar en campo.');});
+$('cutApply').addEventListener('click',()=>{if(!point)return;const coord=$('ticketForm').elements.coord_dano;const value=point.lat.toFixed(6)+', '+point.lng.toFixed(6);if(coord.value.trim()&&coord.value.trim()!==value&&!confirm('¿Reemplazar la coordenada de falla existente por este punto estimado?'))return;coord.value=value;coord.setCustomValidity('');coord.dispatchEvent(new Event('input',{bubbles:true}));info('Coordenada estimada transferida al formulario. Guarda el ticket para conservarla.');});
+$('cutCopy').addEventListener('click',async()=>{
+ if(!point)return;const p=point;const coords=p.lat.toFixed(6)+', '+p.lng.toFixed(6);
+ $('cutCopy').disabled=true;info('Consultando dirección aproximada…');
+ try{
+  if(p.address===undefined)p.address=await getQrFaultAddress(p.lat,p.lng);
+  if(point!==p)return;
+  const lines=['📍 *Posible falla de fibra*','*Servicio:* '+p.id,'*OTDR:* '+p.meters+' m · Exceso '+p.pct+'%'];
+  if(p.address)lines.push('*Dirección aproximada:* '+p.address);
+  lines.push('*Coordenadas:* '+coords,'https://www.google.com/maps/search/?api=1&query='+p.lat.toFixed(6)+','+p.lng.toFixed(6));
+  const ok=await copyToClipboardText(lines.join('\n'));
+  if(point===p){info(ok?'Ubicación copiada para WhatsApp. '+coords:'No se pudo copiar. Coordenadas: '+coords);if(!ok)window.prompt('Copia este mensaje:',lines.join('\n'));}
+ }finally{if(point===p)$('cutCopy').disabled=false;}
+});
+// El formulario puede cambiar de cliente mientras el panel está abierto: invalida rutas antiguas.
+function syncService(){if(!modal.classList.contains('cut-open'))return;const massive=$('ticketForm').elements.es_falla_masiva.value==='SI';refreshServices(massive?undefined:'single');if(serviceIdentity(selected())!==requestedIdentity)showRoute();}
+$('ticketForm').addEventListener('change',e=>{if(e.target.name==='id_cliente'||e.target.name==='es_falla_masiva')syncService();});
+new MutationObserver(()=>{if(modal.classList.contains('cut-open'))syncService();}).observe($('massiveServicesList'),{childList:true});
+// Captura edición de ID en tarjetas sin depender de los datos guardados.
+$('massiveServicesList').addEventListener('change',syncService);
+$('massiveServicesList').addEventListener('input',syncService);
+$('ticketForm').addEventListener('input',e=>{if(e.target.name==='id_cliente')syncService();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('cut-open')){if(panel.classList.contains('cut-fullscreen'))$('cutExpand').click();else cerrarDetectorCorte();}});
+})();
+
+</script>
 </body>
 </html>
 
