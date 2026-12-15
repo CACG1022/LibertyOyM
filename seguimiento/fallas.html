@@ -534,6 +534,16 @@ body.sidebar-hidden .table-horizontal-scroll{
   }
 }
 
+
+.single-lookup-controls{display:flex;align-items:stretch;gap:6px}
+.single-lookup-controls input{flex:1;min-width:0}
+.single-lookup-controls button{white-space:nowrap;padding:8px 10px}
+.single-lookup-controls button:disabled{opacity:.55;cursor:wait}
+.single-lookup-status{font-size:12px;line-height:1.45;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(59,130,246,.07);color:#bfdbfe}
+.single-lookup-status[data-kind="ok"]{color:#bbf7d0;border-color:rgba(34,197,94,.35)}
+.single-lookup-status[data-kind="warn"]{color:#fde68a;border-color:rgba(245,158,11,.35)}
+.single-lookup-status[data-kind="error"]{color:#fecaca;border-color:rgba(239,68,68,.35)}
+.single-lookup-status[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -579,10 +589,14 @@ body.sidebar-hidden .table-horizontal-scroll{
         <section id="singleClientSection" class="form-section section-client">
           <div class="form-section-header"><span class="section-icon">②</span>Información del cliente</div>
           <div class="section-grid">
-            <div class="field"><label>ID del cliente</label><input name="id_cliente"></div>
+            <div class="field"><label for="singleServiceId">ID del cliente</label>
+              <div class="single-lookup-controls"><input name="id_cliente" id="singleServiceId" autocomplete="off"><button type="button" class="small-btn info" id="singleLookupBtn" title="Buscar cliente e infraestructura en Nodo">🔎 Buscar</button></div>
+              <small class="help">Consulta automática al terminar de ingresar el ID.</small>
+            </div>
             <div class="field span-2"><label>Nombre cliente</label><input name="nombre_cliente" required></div>
             <div class="field span-2"><label>Dirección cliente</label><input name="direccion_cliente"></div>
             <div class="field span-2"><label>Coordenada cliente</label><input name="coordenada_cliente"></div>
+            <div id="singleLookupStatus" class="single-lookup-status span-4" role="status" aria-live="polite" hidden></div>
           </div>
         </section>
 
@@ -1068,14 +1082,23 @@ async function cargarInventarioNodoFallas(force=false){
   if(vigente && !force) return nodoInventarioFallas;
 
   const client=await resolveClient();
-  const [clientsRes,assignRes,portsRes,eqRes,racksRes,linksRes]=await Promise.all([
-    client.from('clients').select('*'),
-    client.from('port_assignments').select('*'),
-    client.from('ports').select('*'),
-    client.from('equipment').select('*'),
-    client.from('racks').select('*'),
-    client.from('port_links').select('*')
-  ]);
+  async function cargarTablaNodo(tabla){
+    const datos=[];
+    const paso=500;
+    let desde=0;
+    // Continuar incluso si el servidor aplica un límite menor que paso.
+    while(true){
+      const {data,error}=await client.from(tabla).select('*').order('id',{ascending:true}).range(desde,desde+paso-1);
+      if(error) return {data:[],error};
+      const lote=data||[];
+      if(!lote.length) return {data:datos,error:null};
+      datos.push(...lote);
+      desde+=lote.length;
+    }
+  }
+  const [clientsRes,assignRes,portsRes,eqRes,racksRes,linksRes]=await Promise.all(
+    ['clients','port_assignments','ports','equipment','racks','port_links'].map(cargarTablaNodo)
+  );
 
   const errores=[clientsRes,assignRes,portsRes,eqRes,racksRes,linksRes].map(x=>x?.error).filter(Boolean);
   if(errores.length) throw errores[0];
@@ -1264,8 +1287,8 @@ async function buscarServicioEnNodo(serviceId,force=false){
     (nodoInventarioFallas.ports||[]).filter(p=>allIds.has(String(p.id)))
   );
 
-  let mainPort=directPorts.find(p=>!nodoEsOdf(nodoGetEquipment(p.equipment_id)));
-  if(!mainPort) mainPort=relatedPorts.find(p=>!nodoEsOdf(nodoGetEquipment(p.equipment_id)))||directPorts[0]||relatedPorts[0]||null;
+  let mainPort=directPorts.find(p=>nodoGetEquipment(p.equipment_id)&&!nodoEsOdf(nodoGetEquipment(p.equipment_id)));
+  if(!mainPort) mainPort=relatedPorts.find(p=>nodoGetEquipment(p.equipment_id)&&!nodoEsOdf(nodoGetEquipment(p.equipment_id)))||null;
 
   const mainEq=nodoGetEquipment(mainPort?.equipment_id);
   const sameMainPorts=mainEq
@@ -1284,8 +1307,8 @@ async function buscarServicioEnNodo(serviceId,force=false){
   return crearServicioAfectado({
     id_cliente:id,
     nombre_cliente:clientes.find(c=>String(c.nombre_cliente||'').trim())?.nombre_cliente || complemento.nombre_cliente,
-    direccion_cliente:complemento.direccion_cliente,
-    coordenada_cliente:complemento.coordenada_cliente,
+    direccion_cliente:clientes.map(c=>extraerPrimerValor(c,['direccion_cliente','direccion','direccion_servicio'])).find(Boolean)||complemento.direccion_cliente,
+    coordenada_cliente:clientes.map(extraerCoordenadaGenerica).find(Boolean)||complemento.coordenada_cliente,
     demonico:String(mainEq?.demonico||'').trim(),
     equipo_switch:String(mainEq?.nombre||'').trim(),
     puerto_switch:mainPortText,
@@ -1298,6 +1321,106 @@ async function buscarServicioEnNodo(serviceId,force=false){
       ? `Ruta encontrada: ${relatedPorts.length} puerto(s) relacionado(s).`
       : 'Cliente localizado, pero sin ruta de puertos relacionada.'
   });
+}
+
+
+/* Autollenado de tickets individuales usando la misma consulta del Nodo. */
+const CAMPOS_AUTOLLENADO_INDIVIDUAL=['nombre_cliente','direccion_cliente','coordenada_cliente','demonico','equipo_switch','puerto_switch','odf_espejo','odf_salida','puerto_odf_salida'];
+let consultaIndividualVersion=0, consultaIndividualTimer=null, consultaIndividualActiva=null, consultaIndividualUltimoId='', consultaIndividualIdAsociado='';
+function idIndividualNormalizado(v){return String(v||'').trim().toUpperCase();}
+function estadoConsultaIndividual(texto='',tipo='info'){
+  const box=document.getElementById('singleLookupStatus');
+  if(box){box.textContent=texto;box.dataset.kind=tipo;box.hidden=!texto;}
+}
+function cancelarConsultaIndividual(){
+  clearTimeout(consultaIndividualTimer); consultaIndividualTimer=null;
+  consultaIndividualVersion++; consultaIndividualActiva=null; consultaIndividualUltimoId='';
+  const btn=document.getElementById('singleLookupBtn'); if(btn)btn.disabled=false;
+}
+function reiniciarConsultaIndividual(){
+  cancelarConsultaIndividual();
+  const form=document.getElementById('ticketForm');
+  consultaIndividualIdAsociado=idIndividualNormalizado(form?.elements['id_cliente']?.value);
+  estadoConsultaIndividual();
+}
+function consultaIndividualPermitida(){
+  const form=document.getElementById('ticketForm');
+  return !!form && document.getElementById('ticketModal')?.classList.contains('show') && form.elements['es_falla_masiva']?.value!=='SI';
+}
+async function consultarClienteIndividual(forzar=false){
+  clearTimeout(consultaIndividualTimer); consultaIndividualTimer=null;
+  if(!consultaIndividualPermitida())return;
+  const form=document.getElementById('ticketForm'), el=form.elements;
+  const id=idIndividualNormalizado(el['id_cliente']?.value);
+  if(!id){estadoConsultaIndividual('Ingresa el ID del cliente.','warn');return;}
+  if(consultaIndividualActiva?.id===id)return consultaIndividualActiva.promesa;
+  if(!forzar && consultaIndividualUltimoId===id)return;
+  // Si el ID cambia en un ticket existente, evitar mezclar datos de dos servicios.
+  if(consultaIndividualIdAsociado && consultaIndividualIdAsociado!==id){
+    if(CAMPOS_AUTOLLENADO_INDIVIDUAL.some(k=>String(el[k]?.value||'').trim())){
+      if(!confirm('Cambiaste el ID del cliente. ¿Deseas limpiar los datos del cliente anterior y consultar el nuevo ID?')){
+        el['id_cliente'].value=consultaIndividualIdAsociado;
+        estadoConsultaIndividual('Se conservó el cliente anterior.');return;
+      }
+      CAMPOS_AUTOLLENADO_INDIVIDUAL.forEach(k=>{if(el[k])el[k].value='';});
+    }
+  }
+  consultaIndividualIdAsociado=id;
+  const version=++consultaIndividualVersion;
+  const valoresAntes=Object.fromEntries(CAMPOS_AUTOLLENADO_INDIVIDUAL.map(k=>[k,el[k]?.value||'']));
+  const sigueVigente=()=>version===consultaIndividualVersion && consultaIndividualPermitida() && idIndividualNormalizado(el['id_cliente']?.value)===id;
+  const btn=document.getElementById('singleLookupBtn');
+  if(btn)btn.disabled=true;
+  estadoConsultaIndividual(`Consultando ${id} en Nodo e histórico…`);
+  const promesa=(async()=>{
+    try{
+      let servicio;
+      try{servicio=await buscarServicioEnNodo(id,forzar);}catch(errorNodo){
+        if(!sigueVigente())return;
+        console.warn('No se pudo consultar Nodo:',errorNodo);
+        const complemento=await buscarDatosComplementariosServicio(id);
+        servicio={...complemento,encontrado_nodo:false,errorNodo:true};
+      }
+      if(!sigueVigente())return;
+      let completados=0;
+      for(const k of CAMPOS_AUTOLLENADO_INDIVIDUAL){
+        const valor=String(servicio?.[k]??'').trim();
+        const input=el[k];
+        if(!input || !valor || input.value!==valoresAntes[k])continue;
+        // Automático: llenar vacíos; botón Buscar: actualizar desde la fuente, sin borrar datos faltantes.
+        if(!forzar && String(input.value).trim())continue;
+        input.value=valor; completados++;
+      }
+      consultaIndividualUltimoId=id;
+      const faltan=CAMPOS_AUTOLLENADO_INDIVIDUAL.filter(k=>!String(el[k]?.value||'').trim()).length;
+      const detalle=`${completados} campo(s) consultado(s). ${faltan?`${faltan} campo(s) sin completar; puedes diligenciarlos manualmente.`:'Datos completos; puedes editarlos.'}`;
+      if(servicio.errorNodo){estadoConsultaIndividual(`No fue posible consultar Nodo. ${detalle} Puedes reintentar con Buscar.`,'warn');}
+      else if(servicio.encontrado_nodo){estadoConsultaIndividual(`Cliente localizado en Nodo${servicio.fuente?' · '+servicio.fuente:''}. ${detalle}`,faltan?'warn':'ok');}
+      else{estadoConsultaIndividual(`ID no localizado en Nodo. ${servicio.fuente&&servicio.fuente!=='Manual'?'Datos complementarios: '+servicio.fuente+'. ':''}${detalle}`,'warn');}
+    }catch(error){
+      if(sigueVigente()){console.error(error);estadoConsultaIndividual('No se pudo consultar la información. Reintenta con Buscar o diligencia los campos manualmente.','error');}
+    }finally{
+      if(version===consultaIndividualVersion){consultaIndividualActiva=null;if(btn)btn.disabled=false;}
+    }
+  })();
+  consultaIndividualActiva={id,promesa};
+  return promesa;
+}
+function conectarConsultaIndividual(){
+  const input=document.getElementById('singleServiceId'), btn=document.getElementById('singleLookupBtn');
+  if(!input||!btn)return;
+  input.addEventListener('input',()=>{
+    cancelarConsultaIndividual();
+    estadoConsultaIndividual();
+    // IDs habituales CI + 7 dígitos: consulta automática al terminar de escribir.
+    // Otros formatos se consultan al salir del campo o presionar Enter.
+    if(/^CI\d{7}$/.test(idIndividualNormalizado(input.value)) && consultaIndividualPermitida()){
+      consultaIndividualTimer=setTimeout(()=>consultarClienteIndividual(),650);
+    }
+  });
+  input.addEventListener('change',()=>{if(input.value.trim())consultarClienteIndividual();});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();consultarClienteIndividual();}});
+  btn.addEventListener('click',()=>consultarClienteIndividual(true));
 }
 
 function actualizarResumenServiciosMasivos(){
@@ -3540,6 +3663,7 @@ window.openTicketModal=function(row=null){
 
     updateDuracionForm();
     updateRequiredFieldsForClose();
+    reiniciarConsultaIndividual();
   }catch(error){
     console.error('Error abriendo el formulario de edición:',error,row);
     modal.classList.add('show');
@@ -3549,7 +3673,7 @@ window.openTicketModal=function(row=null){
     }
   }
 };
-window.closeTicketModal=function(){ document.getElementById('ticketModal').classList.remove('show'); }
+window.closeTicketModal=function(){ cancelarConsultaIndividual(); document.getElementById('ticketModal').classList.remove('show'); }
 document.getElementById('ticketModal').addEventListener('click', function(e){ if(e.target.id==='ticketModal'){ /* no cerrar */ } });
 
 window.closeHistoryModal=function(){ document.getElementById('historyModal').classList.remove('show'); }
@@ -3559,7 +3683,7 @@ document.getElementById('historyModal').addEventListener('click', function(e){ i
 document.addEventListener('change',e=>{
   if(!e.target) return;
   if(e.target.name==='estado') updateRequiredFieldsForClose();
-  if(e.target.name==='es_falla_masiva') toggleFallaMasiva();
+  if(e.target.name==='es_falla_masiva'){ cancelarConsultaIndividual(); toggleFallaMasiva(); reiniciarConsultaIndividual(); }
   if(e.target.name==='hubo_tiempo_muerto') toggleTiempoMuertoFields();
   if(e.target.name==='reporte_contratista') toggleGestionContratista();
   if(e.target.name==='hubo_tiempo_muerto_contratista') toggleTiempoMuertoContratistaFields();
@@ -3578,11 +3702,18 @@ document.addEventListener('input', e=>{
 });
 document.addEventListener('change',e=>{ if(e.target&&e.target.name==='tipo_falla') updateSubcausaOptions(); if(e.target&&e.target.name==='estado') updateCoordRequirement(); });
 initTipoFallaOptions();
+conectarConsultaIndividual();
 
 document.getElementById('ticketForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const form=e.target, el=form.elements, msg=document.getElementById('ticketMsg');
   msg.textContent='';
+  if(consultaIndividualPermitida() && (consultaIndividualActiva || consultaIndividualTimer)){
+    msg.textContent='Espera a que finalice la consulta del cliente antes de guardar.'; msg.style.color='#fde68a'; return;
+  }
+  if(consultaIndividualPermitida() && consultaIndividualIdAsociado && idIndividualNormalizado(el['id_cliente']?.value)!==consultaIndividualIdAsociado){
+    msg.textContent='Verifica el nuevo ID del cliente y pulsa Buscar antes de guardar.'; msg.style.color='#fde68a'; return;
+  }
   try{
     const client=await resolveClient();
 
@@ -3907,6 +4038,7 @@ setInterval(()=>{
 
 </body>
 </html>
+
 
 
 
