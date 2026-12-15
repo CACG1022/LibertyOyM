@@ -306,11 +306,22 @@
 }
 
 
+
+/* Indicador EMSA: dos promedios en una sola tarjeta, sin desbordar en escritorio o móvil */
+#summary .emsa-average{border-color:rgba(45,212,191,.58);background:linear-gradient(180deg,rgba(13,148,136,.19),rgba(255,255,255,.022));cursor:default;user-select:none}
+#summary .emsa-average:hover{border-color:#2dd4bf}
+#summary .emsa-average-values{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+#summary .emsa-average-values span{display:flex;flex-direction:column;min-width:0}
+#summary .emsa-average-values strong{font-size:20px;line-height:1.1;color:#d1fae5;font-weight:900}
+#summary .emsa-average-values small{font-size:9px;line-height:1.15;color:#99f6e4}
+@media(max-width:1450px) and (min-width:901px){#summary .emsa-average-values strong{font-size:17px}}
+@media(max-width:760px){#summary .emsa-average-values strong{font-size:21px}#summary .emsa-average-values small{font-size:10px}}
+
 /* ===== KPI PRINCIPALES COMPACTOS EN UNA SOLA FILA ===== */
 @media (min-width: 901px){
   #summary.summary{
     display:grid !important;
-    grid-template-columns:repeat(8,minmax(0,1fr)) !important;
+    grid-template-columns:repeat(9,minmax(0,1fr)) !important;
     gap:8px !important;
     width:100% !important;
   }
@@ -1214,7 +1225,7 @@
             <div class="field"><label>Número de radicado</label><input name="numero_radicado_emsa" placeholder="Ej. 20267410060482"></div>
             <div class="field"><label>Fecha respuesta radicación</label><input type="date" name="fecha_respuesta_emsa" onchange="calcularTiemposMuertosInstalacion()"></div>
             <div class="field"><label>Estado de radicación</label>
-              <select name="estado_radicacion_emsa">
+              <select name="estado_radicacion_emsa" onchange="calcularTiemposMuertosInstalacion()">
                 <option>PENDIENTE</option>
                 <option>RADICADO</option>
                 <option>EN_GESTION</option>
@@ -1223,8 +1234,8 @@
                 <option>NO_REQUIERE</option>
               </select>
             </div>
-            <div class="field"><label>Días transcurridos</label><input name="dias_transcurridos_radicacion_emsa" readonly></div>
-            <div class="field"><label>Días hábiles transcurridos</label><input name="dias_habiles_radicacion_emsa" readonly></div>
+            <div class="field"><label>Días calendario transcurridos</label><input name="dias_transcurridos_radicacion_emsa" readonly title="APROBADO: hasta la respuesta; otros estados: hasta hoy"></div>
+            <div class="field"><label>Días hábiles transcurridos</label><input name="dias_habiles_radicacion_emsa" readonly title="Lunes a viernes, desde el día siguiente a radicación"></div>
             <div class="field"><label>Tiempo muerto radicación</label><input name="tiempo_muerto_radicacion_emsa" readonly></div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap">
@@ -1248,7 +1259,7 @@
             <div class="field"><label>Número de radicado</label><input name="numero_radicado_telefonica" placeholder="Ej. RAD-TELEFONICA"></div>
             <div class="field"><label>Fecha respuesta radicación</label><input type="date" name="fecha_respuesta_telefonica" onchange="calcularTiemposMuertosInstalacion()"></div>
             <div class="field"><label>Estado de radicación</label>
-              <select name="estado_radicacion_telefonica">
+              <select name="estado_radicacion_telefonica" onchange="calcularTiemposMuertosInstalacion()">
                 <option>PENDIENTE</option>
                 <option>RADICADO</option>
                 <option>EN_GESTION</option>
@@ -2415,20 +2426,59 @@ function diasDesdeFechaInstalacion(fecha){
   const diff = Math.floor((hoy - inicio) / 86400000);
   return diff < 0 ? 0 : diff;
 }
-function actualizarIndicadoresRadicacionEmsa(){
-  const form = document.getElementById('instalacionForm');
-  if(!form) return;
-  const fecha = form.elements['fecha_radicacion_emsa']?.value || '';
-  if(form.elements['dias_transcurridos_radicacion_emsa']) form.elements['dias_transcurridos_radicacion_emsa'].value = fecha ? diasDesdeFechaInstalacion(fecha) : '';
-  if(form.elements['dias_habiles_radicacion_emsa']) form.elements['dias_habiles_radicacion_emsa'].value = fecha ? diasHabilesEntreFechasInstalacion(fecha) : '';
+// Diferencia de radicación: el día de presentación es día 0.
+// Días hábiles = lunes a viernes; no descontamos festivos para mantener
+// el mismo criterio que ya utiliza el módulo en sus indicadores de radicación.
+function estadoRadicacionNormalizado(valor){
+  return String(valor || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
-function actualizarIndicadoresRadicacionTelefonica(){
-  const form = document.getElementById('instalacionForm');
-  if(!form) return;
-  const fecha = form.elements['fecha_radicacion_telefonica']?.value || '';
-  if(form.elements['dias_transcurridos_radicacion_telefonica']) form.elements['dias_transcurridos_radicacion_telefonica'].value = fecha ? diasDesdeFechaInstalacion(fecha) : '';
-  if(form.elements['dias_habiles_radicacion_telefonica']) form.elements['dias_habiles_radicacion_telefonica'].value = fecha ? diasHabilesEntreFechasInstalacion(fecha) : '';
+function parseFechaRadicacionUTC(valor){
+  const s=String(valor || '').trim();
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/);
+  if(!m) return null;
+  const y=Number(m[1]), mes=Number(m[2]), dia=Number(m[3]);
+  const fecha=new Date(Date.UTC(y,mes-1,dia));
+  return fecha.getUTCFullYear()===y && fecha.getUTCMonth()===mes-1 && fecha.getUTCDate()===dia ? fecha : null;
 }
+function calcularDiasHabilesRangoRadicacion(inicio,fin){
+  const a=parseFechaRadicacionUTC(inicio),b=parseFechaRadicacionUTC(fin);
+  if(!a || !b || b<a) return null;
+  let laborables=0;
+  for(let t=a.getTime()+86400000;t<=b.getTime();t+=86400000){
+    const d=new Date(t).getUTCDay();
+    if(d!==0 && d!==6) laborables++;
+  }
+  return laborables;
+}
+function obtenerTiemposRadicacion(inicio, respuesta, estado, fechaActual=fechaHoyISOInstalacion()){
+  const fechaInicio=String(inicio || '').trim().slice(0,10);
+  const fechaRespuesta=String(respuesta || '').trim().slice(0,10);
+  const aprobado=estadoRadicacionNormalizado(estado)==='APROBADO';
+  const fechaCorte=aprobado?fechaRespuesta:fechaActual;
+  const a=parseFechaRadicacionUTC(fechaInicio),b=parseFechaRadicacionUTC(fechaCorte);
+  const valido=!!(a && b && b>=a);
+  return {
+    inicio:fechaInicio, respuesta:fechaRespuesta, estado:String(estado||'').trim(),
+    aprobado, fechaCorte:fechaCorte||'', valido,
+    diasCalendario:valido?Math.round((b-a)/86400000):null,
+    diasHabiles:valido?calcularDiasHabilesRangoRadicacion(fechaInicio,fechaCorte):null,
+    observacion:!a?'Falta fecha de radicación':aprobado&&!fechaRespuesta?'APROBADO sin fecha de respuesta':!valido?'La fecha de corte es anterior a la radicación':aprobado?'Respondida / aprobada':'En seguimiento hasta hoy'
+  };
+}
+function actualizarIndicadoresRadicacionEntidad(tipo){
+  const f=document.getElementById('instalacionForm');
+  if(!f) return;
+  const e=f.elements;
+  const calculo=obtenerTiemposRadicacion(e['fecha_radicacion_'+tipo]?.value,e['fecha_respuesta_'+tipo]?.value,e['estado_radicacion_'+tipo]?.value);
+  if(e['dias_transcurridos_radicacion_'+tipo])e['dias_transcurridos_radicacion_'+tipo].value=calculo.diasCalendario??'';
+  if(e['dias_habiles_radicacion_'+tipo])e['dias_habiles_radicacion_'+tipo].value=calculo.diasHabiles??'';
+  ['dias_transcurridos_radicacion_'+tipo,'dias_habiles_radicacion_'+tipo].forEach(k=>{
+    const field=e[k];if(field)field.title=calculo.observacion+(calculo.fechaCorte?' · Corte: '+calculo.fechaCorte:'');
+  });
+  return calculo;
+}
+function actualizarIndicadoresRadicacionEmsa(){return actualizarIndicadoresRadicacionEntidad('emsa');}
+function actualizarIndicadoresRadicacionTelefonica(){return actualizarIndicadoresRadicacionEntidad('telefonica');}
 const FESTIVOS_COLOMBIA_2026 = new Set([
   '2026-01-01','2026-01-12','2026-03-23','2026-04-02','2026-04-03',
   '2026-05-01','2026-05-18','2026-06-08','2026-06-15','2026-06-29',
@@ -2684,6 +2734,85 @@ function calcularTiempoMuertoInstRow(row){ return `${obtenerMetricasTiemposInsta
 function calcularDuracionEfectivaInstRow(row){ return `${obtenerMetricasTiemposInstalacion(row).duracionEfectiva} días`; }
 
 
+// Histórico EMSA: todas las radicaciones, incluidas aprobadas, en gestión y pendientes.
+function obtenerRadicacionesEmsaDetalle(rows=instalacionesRows){
+  return (rows||[]).filter(r=>String(r.fecha_radicacion_emsa||'').trim()).map(r=>({
+    registro:r,
+    ...obtenerTiemposRadicacion(r.fecha_radicacion_emsa,r.fecha_respuesta_emsa,r.estado_radicacion_emsa)
+  }));
+}
+function obtenerResumenRadicacionesEmsa(rows=instalacionesRows){
+  const detalle=obtenerRadicacionesEmsaDetalle(rows);
+  const completadas=detalle.filter(x=>x.aprobado && x.valido);
+  const avg=(campo)=>completadas.length ? (completadas.reduce((sum,x)=>sum+x[campo],0)/completadas.length).toFixed(1) : '—';
+  return {total:detalle.length,aprobadas:completadas.length,pendientes:detalle.length-completadas.length,promCalendario:avg('diasCalendario'),promHabiles:avg('diasHabiles'),detalle};
+}
+function exportarPromedioRespuestaEmsaExcel(){
+  if(typeof XLSX==='undefined'){alert('No está disponible la librería para exportar Excel.');return;}
+  const resumen=obtenerResumenRadicacionesEmsa(instalacionesRows);
+  if(!resumen.total){alert('No hay radicaciones EMSA registradas para exportar.');return;}
+  const detalle=resumen.detalle.map(x=>{
+    const r=x.registro;
+    return {
+      'ID de cambio':String(r.id_cambio||''),
+      'ID de tarea':String(r.id_tarea||''),
+      'ID cliente':String(r.id_cliente||''),
+      'Nombre cliente':r.cliente||'',
+      'Dirección':r.direccion||'',
+      'Operador':r.operador||'',
+      'Capacidad':r.capacidad||'',
+      'Fecha ingreso':r.fecha_ingreso||'',
+      'Fecha radicación EMSA':x.inicio,
+      'Número radicado EMSA':String(r.numero_radicado_emsa||''),
+      'Estado radicación EMSA':x.estado||'SIN ESTADO',
+      'Fecha respuesta EMSA':x.respuesta,
+      'Fecha fin utilizada en cálculo':x.fechaCorte,
+      'Estado del cálculo':x.observacion,
+      'Días calendario':x.diasCalendario??'',
+      'Días hábiles (lunes a viernes)':x.diasHabiles??'',
+      'Tiempo muerto registrado EMSA':r.tiempo_muerto_radicacion_emsa||'',
+      'Estado general instalación':r.estado_general||'',
+      'Estado permisos':r.estado_permisos||'',
+      'Fecha solicitud permisos':r.fecha_solicitud_permisos||'',
+      'Fecha respuesta permisos':r.fecha_respuesta_permisos||'',
+      'Fecha aprobación permisos':r.fecha_aprobacion_permisos||'',
+      'Fecha entrega servicio':r.fecha_entrega||'',
+      'Responsable':r.responsable||'',
+      'Contratista':r.contratista||'',
+      'Observaciones':r.observaciones||''
+    };
+  });
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(detalle);
+  ws['!cols']=Object.keys(detalle[0]).map(k=>({wch:/Cliente|Dirección|Observaciones|Estado del cálculo|Nombre cliente/.test(k)?37:/Fecha|Estado|Radicado/.test(k)?23:19}));
+  ws['!autofilter']={ref:ws['!ref']};
+  XLSX.utils.book_append_sheet(wb,ws,'Radicaciones EMSA');
+  const resumenData=[
+    ['Indicadores EMSA','Valor'],
+    ['Fecha corte reporte',fechaHoyISOInstalacion()],
+    ['Radicaciones EMSA totales',resumen.total],
+    ['Radicaciones aprobadas con respuesta válida',resumen.aprobadas],
+    ['Radicaciones sin aprobación válida',resumen.pendientes],
+    ['Promedio respuesta días calendario (aprobadas)',resumen.aprobadas?Number(resumen.promCalendario):'Sin datos'],
+    ['Promedio respuesta días hábiles (aprobadas)',resumen.aprobadas?Number(resumen.promHabiles):'Sin datos'],
+    ['Criterio de cierre','Solo estado APROBADO y fecha de respuesta válida'],
+    ['Criterio de pendientes','Estados diferentes de APROBADO: hasta fecha actual'],
+    ['Días hábiles','Lunes a viernes, excluye sábados y domingos; no descuenta festivos'],
+    ['Día de radicación','Día cero: cuenta desde el día siguiente hasta el corte (inclusive)']
+  ];
+  const wsk=XLSX.utils.aoa_to_sheet(resumenData); wsk['!cols']=[{wch:56},{wch:72}];
+  XLSX.utils.book_append_sheet(wb,wsk,'Indicadores EMSA');
+  // Incluye los datos originales de cada instalación radicada para trazabilidad completa.
+  const llaves=Array.from(new Set(resumen.detalle.flatMap(x=>Object.keys(x.registro))));
+  const originales=resumen.detalle.map(x=>Object.fromEntries(llaves.map(k=>{
+    const v=x.registro[k];return [k,(v && typeof v==='object')?JSON.stringify(v):(v??'')];
+  })));
+  const wso=XLSX.utils.json_to_sheet(originales,{header:llaves});
+  wso['!autofilter']={ref:wso['!ref']};wso['!cols']=llaves.map(k=>({wch:/observaciones|direccion|cliente/.test(k)?36:23}));
+  XLSX.utils.book_append_sheet(wb,wso,'Datos originales');
+  XLSX.writeFile(wb,'Reporte_Radicaciones_EMSA_'+fechaHoyISOInstalacion()+'.xlsx');
+}
+
 function renderSummary(rows){
   const total = rows.length;
   const agendadas = rows.filter(r => r.estado_general === 'AGENDADA').length;
@@ -2698,6 +2827,8 @@ function renderSummary(rows){
     (r.fo_externa === null || r.fo_externa === undefined || String(r.fo_externa).trim() === '' ||
      r.fo_interna === null || r.fo_interna === undefined || String(r.fo_interna).trim() === '')
   ).length;
+  // Promedios calculados únicamente con radicaciones APROBADAS que tienen respuesta válida.
+  const estadisticasEmsa=obtenerResumenRadicacionesEmsa(rows);
 
   document.getElementById('summary').innerHTML = `
     <div class="stat ${activeKpi==='TOTAL'?'active':''}" data-kpi="TOTAL"><div class="label">Total solicitudes</div><div class="value">${total}</div><div class="sub">Base visible</div></div>
@@ -2711,6 +2842,11 @@ function renderSummary(rows){
     </div>
     <div class="stat fo-pendientes ${activeKpi==='PENDIENTE_FO'?'active':''}" data-kpi="PENDIENTE_FO"><div class="label">Pendientes FO</div><div class="value">${pendientesFO}</div><div class="sub">ENTREGADAS sin FO Externa o FO Interna · clic para filtrar</div></div>
     <div class="stat radicaciones" onclick="event.stopPropagation(); abrirReporteRadicaciones()"><div class="label">Radicaciones</div><div class="value">${radicados}</div><div class="sub">Puntos radicados · ver reporte</div></div>
+    <div class="stat emsa-average" id="kpiPromedioRespuestaEmsa" title="Doble clic para exportar todas las radicaciones EMSA a Excel" ondblclick="event.preventDefault(); exportarPromedioRespuestaEmsaExcel()">
+      <div class="label">Tiempo promedio de respuesta EMSA</div>
+      <div class="emsa-average-values"><span><strong>${estadisticasEmsa.promCalendario}</strong><small>calendario</small></span><span><strong>${estadisticasEmsa.promHabiles}</strong><small>hábiles</small></span></div>
+      <div class="sub">${estadisticasEmsa.aprobadas} aprobadas · doble clic: Excel</div>
+    </div>
     <div class="stat ${activeKpi==='AGENDADAS'?'active':''}" data-kpi="AGENDADAS"><div class="label">Agendadas</div><div class="value">${agendadas}</div><div class="sub">Con contratista</div></div>
     <div class="stat ${activeKpi==='ENTREGADAS_EJECUCION'?'active':''}" data-kpi="ENTREGADAS_EJECUCION"><div class="label">Entregadas / Ejecución</div><div class="value">${entregadas} / ${ejecucion}</div><div class="sub">Cierre y avance</div></div>
   `;
@@ -2721,11 +2857,17 @@ function renderSummary(rows){
 function obtenerFilasRadicaciones(){
   const filas=[];
   (instalacionesRows||[]).forEach(r=>{
-    if(String(r.fecha_radicacion_emsa||'').trim() && !String(r.fecha_respuesta_emsa||'').trim()) filas.push({entidad:'EMSA',row:r,fecha:r.fecha_radicacion_emsa,radicado:r.numero_radicado_emsa||'',respuesta:'',estado:r.estado_radicacion_emsa||''});
-    if(String(r.fecha_radicacion_telefonica||'').trim() && !String(r.fecha_respuesta_telefonica||'').trim()) filas.push({entidad:'TELEFONICA',row:r,fecha:r.fecha_radicacion_telefonica,radicado:r.numero_radicado_telefonica||'',respuesta:'',estado:r.estado_radicacion_telefonica||''});
+    for(const [entidad,sufijo] of [['EMSA','emsa'],['TELEFONICA','telefonica']]){
+      const fecha=r['fecha_radicacion_'+sufijo];
+      const respuesta=r['fecha_respuesta_'+sufijo]||'';
+      const estado=r['estado_radicacion_'+sufijo]||'';
+      if(!String(fecha||'').trim() || estadoRadicacionNormalizado(estado)==='APROBADO') continue;
+      const x=obtenerTiemposRadicacion(fecha,respuesta,estado);
+      filas.push({entidad,row:r,fecha,radicado:r['numero_radicado_'+sufijo]||'',respuesta,estado,
+        diasCalendario:x.diasCalendario??0,diasHabiles:x.diasHabiles??0});
+    }
   });
-  const hoy=fechaHoyISOInstalacion();
-  return filas.map(x=>({...x,diasCalendario:diasCalendarioEntre(x.fecha,hoy),diasHabiles:diasHabilesEntreFechasInstalacion(x.fecha)}));
+  return filas;
 }
 function filtrarFilasRadicaciones(){
   const entidad=document.getElementById('radFiltroEntidad')?.value||'';
@@ -4734,7 +4876,11 @@ document.getElementById('importModal')?.addEventListener('click', function(e){
 // y todavía no se ha registrado la fecha de entrega de documentación.
 setInterval(() => {
   const modal=document.getElementById('formModal');
-  if(modal?.classList.contains('show')) calcularTiempoDocumentacion();
+  if(modal?.classList.contains('show')){
+    calcularTiempoDocumentacion();
+    actualizarIndicadoresRadicacionEmsa();
+    actualizarIndicadoresRadicacionTelefonica();
+  }
 }, 60000);
 
 updateEstadoMultiLabel();
