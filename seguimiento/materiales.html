@@ -2042,6 +2042,61 @@ function totalPorCodigoSap(codigoSap){
 // Los movimientos y saldos oficiales nunca se modifican desde esta funcionalidad.
 const STOCK_MIN_DESTINATARIO = 'Carolina.Rojas@libertynet.com';
 const STOCK_MIN_BODEGAS = ['TOTAL','NODO','ALMAGRARIO','CONTRATISTA','WOM'];
+// Selección solo para SAP/bodegas pendientes. El borrador permite confirmar
+// individualmente las líneas del mismo correo sin afectar otros materiales.
+let stockMinSeleccionados = new Set();
+let stockMinBorradorLote = null;
+try{stockMinBorradorLote=sessionStorage.getItem('om_materiales_stock_min_lote')||null;}catch(e){}
+function stockMinBorradorActual(){
+  if(!Array.isArray(stockMinBorrador))stockMinBorrador=[];
+  const pendientes=new Map(stockMinPendientes().map(f=>[stockMinClave(f.codigo_sap,f.bodega),f]));
+  return stockMinBorrador.filter(f=>{
+    const live=pendientes.get(stockMinClave(f.codigo_sap,f.bodega));
+    return live && Number(f.minimo)===Number(live.minimo) && live.deficit<=Number(f.deficit)+0.00001;
+  });
+}
+function stockMinSeleccionValida(){
+  const claves=new Set(stockMinPendientes().map(f=>stockMinClave(f.codigo_sap,f.bodega)));
+  for(const clave of stockMinSeleccionados)if(!claves.has(clave))stockMinSeleccionados.delete(clave);
+}
+function stockMinBorradorGuardar(faltantes){
+  stockMinBorrador=[...faltantes].map(f=>({...f}));
+  stockMinBorradorLote=window.crypto?.randomUUID?.()||null;
+  try{
+    sessionStorage.setItem('om_materiales_stock_min_borrador',JSON.stringify(stockMinBorrador));
+    if(stockMinBorradorLote)sessionStorage.setItem('om_materiales_stock_min_lote',stockMinBorradorLote);
+  }catch(e){}
+}
+function stockMinBorradorQuitar(claves){
+  stockMinBorrador=(Array.isArray(stockMinBorrador)?stockMinBorrador:[]).filter(f=>!claves.has(stockMinClave(f.codigo_sap,f.bodega)));
+  try{
+    if(stockMinBorrador.length)sessionStorage.setItem('om_materiales_stock_min_borrador',JSON.stringify(stockMinBorrador));
+    else {sessionStorage.removeItem('om_materiales_stock_min_borrador');sessionStorage.removeItem('om_materiales_stock_min_lote');stockMinBorradorLote=null;}
+  }catch(e){}
+}
+function stockMinBorradorLimpiar(){
+  stockMinBorrador=[];stockMinBorradorLote=null;
+  try{sessionStorage.removeItem('om_materiales_stock_min_borrador');sessionStorage.removeItem('om_materiales_stock_min_lote');}catch(e){}
+}
+function stockMinAlternarSeleccion(elem){
+  const clave=stockMinClave(elem.dataset.sap,elem.dataset.bodega);
+  if(elem.checked)stockMinSeleccionados.add(clave);else stockMinSeleccionados.delete(clave);
+  actualizarVistaStockMinimo();
+}
+function stockMinAlternarTodos(marcar){
+  stockMinSeleccionados.clear();
+  if(marcar)stockMinPendientes().forEach(f=>stockMinSeleccionados.add(stockMinClave(f.codigo_sap,f.bodega)));
+  actualizarVistaStockMinimo();
+}
+function stockMinSeleccionarTodos(){stockMinAlternarTodos(true);}
+function stockMinLimpiarSeleccion(){stockMinAlternarTodos(false);}
+function stockMinSeleccionadosPendientes(){
+  return stockMinPendientes().filter(f=>stockMinSeleccionados.has(stockMinClave(f.codigo_sap,f.bodega)));
+}
+function stockMinEstaPreparado(f){
+  return stockMinBorradorActual().some(p=>stockMinClave(p.codigo_sap,p.bodega)===stockMinClave(f.codigo_sap,f.bodega));
+}
+
 function stockMinNormalizarBodega(v){
   const b=normalizarTextoInventario(v);
   return STOCK_MIN_BODEGAS.includes(b)?b:'TOTAL';
@@ -2094,15 +2149,29 @@ function recalcularStockMinFaltantes(){
 }
 function stockMinPendientes(){return stockMinFaltantes.filter(f=>!f.solicitado);}
 function stockMinFilaHTML(f){
-  return `<tr class="${f.solicitado?'stock-min-solicited':'stock-min-deficit'}"><td><b>${esc(f.codigo_sap)}</b></td>`+
-   `<td>${esc(f.material)}</td><td>${esc(f.bodega)}</td>`+
+  const clave=stockMinClave(f.codigo_sap,f.bodega);
+  const preparado=!f.solicitado&&stockMinEstaPreparado(f);
+  const seleccionado=!f.solicitado&&stockMinSeleccionados.has(clave);
+  const data=`data-sap="${esc(f.codigo_sap)}" data-bodega="${esc(f.bodega)}"`;
+  const estado=f.solicitado?'✓ Solicitud registrada':preparado?'✉ Correo preparado':'⚠ Pendiente';
+  return `<tr class="${f.solicitado?'stock-min-solicited':'stock-min-deficit'}">`+
+   `<td><input class="stock-min-check" type="checkbox" aria-label="Seleccionar SAP ${esc(f.codigo_sap)}, ${esc(f.bodega)}" ${data} ${seleccionado?'checked':''} ${f.solicitado?'disabled':''} onchange="stockMinAlternarSeleccion(this)"></td>`+
+   `<td><b>${esc(f.codigo_sap)}</b></td><td>${esc(f.material)}</td><td>${esc(f.bodega)}</td>`+
    `<td>${fmtNum(f.actual)}</td><td>${fmtNum(f.minimo)}</td>`+
    `<td class="stock-min-red">${fmtNum(f.deficit)} ${esc(f.unidad)}</td>`+
-   `<td class="${f.solicitado?'stock-min-green':'stock-min-red'}">${f.solicitado?'✓ Solicitud registrada':'⚠ Solicitar'}</td></tr>`;
+   `<td class="${f.solicitado?'stock-min-green':preparado?'stock-min-prepared':'stock-min-red'}">${estado}</td>`+
+   `<td><div class="stock-min-row-actions">`+
+   (f.solicitado?'<span class="stock-min-green">✓ Registrado</span>':
+   `<button class="stock-min-btn primary" type="button" ${data} onclick="prepararCorreoIndividualStockMinimo(this.dataset.sap,this.dataset.bodega)">✉ Redactar</button>`+
+   `<button class="stock-min-btn" type="button" ${data} ${preparado?'':'disabled title="Primero redacta el correo de este material"'} onclick="confirmarCorreoIndividualStockMinimo(this.dataset.sap,this.dataset.bodega)">✓ Confirmar enviado</button>`)+
+   `</div></td></tr>`;
 }
 function stockMinTablaFaltantesHTML(faltantes){
+  const pendientes=stockMinPendientes();
+  const todosMarcados=pendientes.length>0&&pendientes.every(f=>stockMinSeleccionados.has(stockMinClave(f.codigo_sap,f.bodega)));
   return `<div class="stock-min-table-scroll"><table class="stock-min-table"><thead><tr>`+
-  `<th>SAP</th><th>Descripción</th><th>Bodega</th><th>Actual</th><th>Mínimo</th><th>Solicitar</th><th>Estado</th>`+
+  `<th><input id="stockMinSeleccionTodosCheck" class="stock-min-check" type="checkbox" aria-label="Seleccionar todos los materiales pendientes" ${todosMarcados?'checked':''} ${!pendientes.length?'disabled':''} onchange="stockMinAlternarTodos(this.checked)"></th>`+
+  `<th>SAP</th><th>Descripción</th><th>Bodega</th><th>Actual</th><th>Mínimo</th><th>Solicitar</th><th>Estado</th><th>Correo por material</th>`+
   `</tr></thead><tbody>${faltantes.map(stockMinFilaHTML).join('')}</tbody></table></div>`;
 }
 function actualizarBarraStockMinimo(){
@@ -2121,7 +2190,7 @@ function actualizarBarraStockMinimo(){
       (pendientes?`<span>${pendientes} necesitan solicitud de reposición.</span>`:
         '<span>Todos tienen solicitud registrada; los KPI permanecerán rojos mientras el stock siga bajo.</span>')+
     `</div><div class="stock-min-tools"><button class="stock-min-btn" onclick="abrirGestionStockMinimo('alerta')">Ver faltantes</button>`+
-    `<button class="stock-min-btn primary" onclick="prepararCorreoStockMinimo()">✉ Redactar correo</button></div>`;
+    `<button class="stock-min-btn primary" onclick="prepararCorreoStockMinimo('todos')" ${pendientes?'':'disabled'}>✉ Redactar pendientes</button></div>`;
 }
 function stockMinFechaHora(){return new Date().toLocaleString('es-CO');}
 function stockMinBodegaOptions(){return STOCK_MIN_BODEGAS.map(b=>`<option value="${b}">${b==='TOTAL'?'TODAS (total del SAP)':b}</option>`).join('');}
@@ -2146,6 +2215,7 @@ function actualizarVistaStockMinimo(){
   const panel=document.getElementById('stockMinOverlay');if(!panel)return;
   const lista=document.getElementById('stockMinLista');
   const pendientes=stockMinPendientes();
+  stockMinSeleccionValida();
   if(!stockMinListo){
     lista.innerHTML='<div class="stock-min-message">No se pudieron cargar las tablas de mínimos y solicitudes. Ejecuta el SQL incluido y comprueba el acceso a Supabase. Error: '+esc(stockMinError)+'</div>';
   } else if(stockMinFaltantes.length){
@@ -2155,8 +2225,25 @@ function actualizarVistaStockMinimo(){
   }else{
     lista.innerHTML=`<div class="stock-min-message">${stockMinimos.length?'✓ No hay materiales por debajo de sus mínimos configurados.':'Aún no hay mínimos configurados. Configura los materiales que deseas supervisar.'}</div>`;
   }
+  const preparados=stockMinBorradorActual();
+  const sel=stockMinSeleccionadosPendientes();
+  const preparadosClaves=new Set(preparados.map(f=>stockMinClave(f.codigo_sap,f.bodega)));
+  const confSeleccionados=sel.filter(f=>preparadosClaves.has(stockMinClave(f.codigo_sap,f.bodega)));
   const cop=document.getElementById('stockMinConfirmarBtn');
-  if(cop)cop.disabled=!stockMinBorrador||!stockMinBorrador.length||!stockMinListo;
+  if(cop){
+    cop.disabled=!stockMinListo||!confSeleccionados.length;
+    cop.textContent=`✓ Confirmar seleccionados enviados (${confSeleccionados.length})`;
+  }
+  const todos=document.getElementById('stockMinConfirmarTodoBtn');
+  if(todos){todos.disabled=!stockMinListo||!preparados.length;todos.textContent=`✓ Confirmar todo el correo (${preparados.length})`;}
+  const redactar=document.getElementById('stockMinRedactarSeleccionadosBtn');
+  if(redactar){redactar.disabled=!stockMinListo||!sel.length;redactar.textContent=`✉ Redactar seleccionados (${sel.length})`;}
+  const redactarTodos=document.getElementById('stockMinRedactarTodosBtn');
+  if(redactarTodos){redactarTodos.disabled=!stockMinListo||!pendientes.length;redactarTodos.textContent=`✉ Redactar todos los pendientes (${pendientes.length})`;}
+  const contador=document.getElementById('stockMinSeleccionInfo');
+  if(contador)contador.textContent=`${sel.length} seleccionado(s) · ${preparados.length} con borrador preparado · ${pendientes.length} pendiente(s) por gestionar.`;
+  const seleccionarTodo=document.getElementById('stockMinSeleccionTodosCheck');
+  if(seleccionarTodo)seleccionarTodo.indeterminate=sel.length>0&&sel.length<pendientes.length;
   stockMinListadoConfigurado();
   const sapList=document.getElementById('stockMinSapList');
   if(sapList){
@@ -2213,8 +2300,7 @@ async function guardarStockMinimo(){
       {onConflict:'codigo_sap,bodega'});
     if(result.error)throw result.error;
     await cargarConfiguracionStockMinimo(client);recalcularStockMinFaltantes();
-    stockMinBorrador=null;
-    try{sessionStorage.removeItem('om_materiales_stock_min_borrador');}catch(e){}
+    stockMinBorradorLimpiar();
     renderAll();actualizarBarraStockMinimo();actualizarVistaStockMinimo();
     stockMinMostrarMensaje(`Mínimo guardado para SAP ${sap} en ${bodega}.`);
     mostrarRecordatorioStockMinimoAlEntrar();
@@ -2227,8 +2313,7 @@ async function borrarStockMinimo(sap,bodega){
     const res=await client.from('om_materiales_stock_minimos').delete().eq('codigo_sap',sap).eq('bodega',bodega);
     if(res.error)throw res.error;
     await cargarConfiguracionStockMinimo(client);recalcularStockMinFaltantes();
-    stockMinBorrador=null;
-    try{sessionStorage.removeItem('om_materiales_stock_min_borrador');}catch(e){}
+    stockMinBorradorLimpiar();
     renderAll();actualizarBarraStockMinimo();actualizarVistaStockMinimo();
     stockMinMostrarMensaje(`Mínimo de ${sap} / ${bodega} eliminado.`);
   }catch(e){stockMinMostrarMensaje('No fue posible quitar el mínimo: '+(e.message||e),true);}
@@ -2240,64 +2325,100 @@ function stockMinCrearCorreo(faltantes){
  const body=`Buen día, Carolina.\n\nSolicito tu apoyo con la reposición de los siguientes materiales de O&M Villavicencio, cuyos saldos actuales están por debajo del mínimo establecido en el módulo de Materiales.\n\nFecha de revisión: ${fecha}\n\n${filas}\n\nAgradezco gestionar la disponibilidad y confirmar la entrega o fecha estimada de reposición.\n\nCordialmente,\nÁrea de Operación y Mantenimiento\nVillavicencio`;
  return {asunto,body};
 }
-async function prepararCorreoStockMinimo(){
-  if(!stockMinListo){alert('Primero ejecuta el SQL y actualiza el módulo para cargar los mínimos.');return;}
-  const faltantes=[...stockMinFaltantes];
-  if(!faltantes.length){alert('No hay materiales por debajo de los mínimos configurados.');return;}
-  // El correo incluye TODOS los materiales bajo mínimo, incluso los previamente solicitados.
+async function prepararCorreoStockMinimo(modo='seleccionados'){
+  if(!stockMinListo){alert('Primero habilita las tablas en Supabase y actualiza el módulo.');return;}
+  const faltantes=modo==='todos'?stockMinPendientes():stockMinSeleccionadosPendientes();
+  if(!faltantes.length){alert(modo==='todos'?'No hay materiales pendientes de solicitar.':'Selecciona uno o más materiales pendientes para redactar el correo.');return;}
+  if(stockMinBorradorActual().length && !confirm('Hay otro correo preparado con materiales aún sin confirmar. Al redactar uno nuevo, el borrador anterior dejará de estar marcado como preparado. ¿Continuar?'))return;
+  stockMinBorradorGuardar(faltantes);
+  stockMinSeleccionados=new Set(faltantes.map(f=>stockMinClave(f.codigo_sap,f.bodega)));
   const mail=stockMinCrearCorreo(faltantes);
-  stockMinBorrador=faltantes.map(f=>({...f}));
-  try{sessionStorage.setItem('om_materiales_stock_min_borrador',JSON.stringify(stockMinBorrador));}catch(e){}
+  abrirGestionStockMinimo('alerta');
+  actualizarVistaStockMinimo();
+  const nota=document.getElementById('stockMinPreparadoNota');
+  if(nota){nota.style.display='block';nota.textContent=`Correo preparado para ${faltantes.length} material(es). Confirma solo los que realmente hayas solicitado, individualmente o en grupo, después de enviarlo.`;}
   const url=`mailto:${STOCK_MIN_DESTINATARIO}?subject=${encodeURIComponent(mail.asunto)}&body=${encodeURIComponent(mail.body)}`;
   let copiado=false;
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(mail.body);copiado=true;}}catch(e){}
   if(url.length>1900){
-    if(copiado){
-      alert('La solicitud contiene muchos materiales. El texto completo se copió al portapapeles. Se abrirá tu correo con el destinatario y el asunto; pega allí el texto completo antes de enviar.');
-    }else{
+    if(copiado)alert('El correo contiene mucho texto. Se copió el cuerpo al portapapeles. Pégalo en Outlook antes de enviarlo.');
+    else {
       const box=document.getElementById('stockMinTextoCorreo');
       if(box){box.style.display='block';box.value=mail.body;box.focus();box.select();}
-      alert('El correo es largo. Se mostrará su texto para que lo copies y pegues en Outlook antes de enviarlo.');
+      alert('El correo es largo. Copia el texto mostrado y pégalo en Outlook antes de enviarlo.');
     }
     window.location.href=`mailto:${STOCK_MIN_DESTINATARIO}?subject=${encodeURIComponent(mail.asunto)}`;
-  }else{
-    window.location.href=url;
-  }
-  abrirGestionStockMinimo('alerta');
-  actualizarVistaStockMinimo();
-  const nota=document.getElementById('stockMinPreparadoNota');
-  if(nota){nota.style.display='block';nota.textContent='Borrador abierto en tu correo. Después de enviarlo, vuelve aquí y pulsa “Confirmar correo enviado”. Abrir Outlook no registra automáticamente el envío.';}
+  }else window.location.href=url;
 }
-async function confirmarCorreoStockMinimo(){
-  if(!stockMinBorrador?.length){alert('Primero prepara el correo con los materiales a solicitar.');return;}
-  const total=stockMinBorrador.length;
-  if(!confirm(`¿Confirmas que YA ENVIASTE el correo a ${STOCK_MIN_DESTINATARIO} con ${total} material(es)?\n\nSolo confirma después de pulsar Enviar en tu aplicación de correo. Se guardará la constancia en Supabase.`))return;
-  const boton=document.getElementById('stockMinConfirmarBtn');if(boton)boton.disabled=true;
+async function prepararCorreoIndividualStockMinimo(sap,bodega){
+  const f=stockMinPendientes().find(x=>stockMinClave(x.codigo_sap,x.bodega)===stockMinClave(sap,bodega));
+  if(!f){alert('Este material ya no está pendiente de solicitar.');return;}
+  stockMinSeleccionados=new Set([stockMinClave(f.codigo_sap,f.bodega)]);
+  return prepararCorreoStockMinimo('seleccionados');
+}
+function confirmarCorreoIndividualStockMinimo(sap,bodega){
+  const clave=stockMinClave(sap,bodega);
+  return confirmarCorreoStockMinimo([clave]);
+}
+async function confirmarCorreoStockMinimo(modo='seleccionados'){
+  const preparados=stockMinBorradorActual();
+  const marcas=new Set(preparados.map(f=>stockMinClave(f.codigo_sap,f.bodega)));
+  const elegidos=modo==='todos'?preparados:modo==='seleccionados'
+    ?stockMinSeleccionadosPendientes().filter(f=>marcas.has(stockMinClave(f.codigo_sap,f.bodega)))
+    :Array.isArray(modo)?preparados.filter(f=>modo.includes(stockMinClave(f.codigo_sap,f.bodega))):[];
+  if(!elegidos.length){alert('Primero prepara el correo de los materiales que deseas confirmar y verifica que estén seleccionados.');return;}
+  const codigos=elegidos.map(f=>`${f.codigo_sap} (${f.bodega})`).join(', ');
+  if(!confirm(`¿Confirmas que YA ENVIASTE a ${STOCK_MIN_DESTINATARIO} la solicitud de ${elegidos.length} material(es)?\n\n${codigos}\n\nSe registrarán únicamente estos materiales en Supabase. Los demás continuarán pendientes.`))return;
+  const boton=document.getElementById('stockMinConfirmarBtn');
+  const todosBtn=document.getElementById('stockMinConfirmarTodoBtn');
+  if(boton)boton.disabled=true;
+  if(todosBtn)todosBtn.disabled=true;
   try{
     const client=await resolveClient();
-    const lote=window.crypto?.randomUUID?.();
-    if(!lote)throw new Error('No se pudo crear el identificador UUID. Publica el HTML mediante HTTPS.');
+    // Volver a validar los ya solicitados por otros usuarios antes de insertar.
+    await cargarConfiguracionStockMinimo(client);
+    recalcularStockMinFaltantes();
+    const pendientes=new Map(stockMinPendientes().map(f=>[stockMinClave(f.codigo_sap,f.bodega),f]));
+    const nuevos=elegidos.filter(f=>{
+      const actual=pendientes.get(stockMinClave(f.codigo_sap,f.bodega));
+      return actual && actual.minimo===f.minimo && actual.deficit<=f.deficit+0.00001;
+    });
+    if(!nuevos.length){
+      stockMinBorradorQuitar(new Set(elegidos.map(f=>stockMinClave(f.codigo_sap,f.bodega))));
+      actualizarBarraStockMinimo();actualizarVistaStockMinimo();renderAll();
+      alert('Los materiales seleccionados ya no requieren esa solicitud o cambiaron sus mínimos. No se registró ningún correo.');
+      return;
+    }
+    // Las confirmaciones parciales de un mismo borrador conservan el lote original.
+    const lote=stockMinBorradorLote||window.crypto?.randomUUID?.();
+    if(!lote)throw new Error('No se pudo generar el UUID. Publica el HTML por HTTPS.');
     const usuario=localStorage.getItem('user_email')||'';
-    const snapshot=stockMinBorrador.map(f=>({
-       lote_id:lote,codigo_sap:f.codigo_sap,bodega:f.bodega,
-       cantidad_minima:f.minimo,stock_al_solicitar:f.actual,cantidad_solicitada:f.deficit,
-       destinatario:STOCK_MIN_DESTINATARIO,solicitado_por:usuario,
-       estado:'DECLARADO_ENVIADO'
+    const snapshot=nuevos.map(f=>({
+      lote_id:lote,codigo_sap:f.codigo_sap,bodega:f.bodega,
+      cantidad_minima:f.minimo,stock_al_solicitar:f.actual,cantidad_solicitada:f.deficit,
+      destinatario:STOCK_MIN_DESTINATARIO,solicitado_por:usuario,estado:'DECLARADO_ENVIADO'
     }));
     const respuesta=await client.from('om_materiales_solicitudes_reposicion').insert(snapshot).select('id');
     if(respuesta.error)throw respuesta.error;
-    if((respuesta.data||[]).length!==snapshot.length)throw new Error('Supabase no confirmó todas las filas de la solicitud; verifica el historial antes de repetir.');
-    stockMinBorrador=null;
-    try{sessionStorage.removeItem('om_materiales_stock_min_borrador');}catch(e){}
-    await cargarConfiguracionStockMinimo(client);recalcularStockMinFaltantes();
+    if((respuesta.data||[]).length!==snapshot.length)throw new Error('Supabase no confirmó todas las líneas. Revisa el historial antes de volver a intentarlo.');
+    const confirmadas=new Set(nuevos.map(f=>stockMinClave(f.codigo_sap,f.bodega)));
+    for(const clave of confirmadas)stockMinSeleccionados.delete(clave);
+    stockMinBorradorQuitar(confirmadas);
+    await cargarConfiguracionStockMinimo(client);
+    recalcularStockMinFaltantes();
     renderAll();actualizarBarraStockMinimo();actualizarVistaStockMinimo();
-    document.getElementById('stockMinPreparadoNota').style.display='none';
-    alert(`Constancia guardada en Supabase: ${snapshot.length} material(es) marcados como solicitados. Los KPI seguirán rojos hasta recuperar existencias.`);
+    const nota=document.getElementById('stockMinPreparadoNota');
+    if(nota){
+      const restantes=stockMinBorradorActual().length;
+      nota.style.display=restantes?'block':'none';
+      nota.textContent=restantes?`${snapshot.length} material(es) confirmados en Supabase. Quedan ${restantes} del correo preparado por confirmar.`:'';
+    }
+    alert(`Se registró la solicitud de ${snapshot.length} material(es) en Supabase. Los demás continúan pendientes.`);
     if(!stockMinPendientes().length)cerrarGestionStockMinimo();
   }catch(e){
-    console.error('Error guardando constancia de correo:',e);
-    alert('No se pudo registrar la constancia de envío en Supabase: '+(e.message||e)+'. Conserva el correo enviado y vuelve a intentar.');
-  }finally{if(boton)boton.disabled=false;}
+    console.error('Error registrando la solicitud:',e);
+    alert('No fue posible registrar la solicitud en Supabase: '+(e.message||e)+'. Conserva el correo y vuelve a intentarlo.');
+  }finally{actualizarVistaStockMinimo();}
 }
 // ======================================================================
 
@@ -7474,6 +7595,19 @@ async function etImprimirY50(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',etConfigurarLienzo);else etConfigurarLienzo();
 </script>
 
+<style id="estilosStockMinimoIndividual">
+.stock-min-check{width:17px;height:17px;accent-color:#38bdf8;cursor:pointer}
+.stock-min-check:disabled{opacity:.4;cursor:not-allowed}
+.stock-min-row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:245px}
+.stock-min-row-actions .stock-min-btn{font-size:10px;padding:7px 9px;white-space:nowrap}
+.stock-min-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.stock-min-prepared{color:#fde68a;font-weight:800}
+.stock-min-selection-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}
+.stock-min-selection-bar .stock-min-small{margin-right:auto}
+#stockMinLista .stock-min-table{min-width:1050px}
+#stockMinLista .stock-min-table th:first-child,#stockMinLista .stock-min-table td:first-child{text-align:center;width:38px}
+@media(max-width:700px){.stock-min-selection-bar .stock-min-small{width:100%}.stock-min-selection-bar .stock-min-btn{width:auto!important;min-height:36px!important}}
+</style>
 <div id="stockMinOverlay" class="stock-min-alert-overlay" role="dialog" aria-modal="true" aria-labelledby="stockMinTitulo">
  <div class="stock-min-modal">
   <header class="stock-min-head"><div><h2 id="stockMinTitulo">⚠ Control de stock mínimo y solicitud de materiales</h2>
@@ -7482,15 +7616,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </header>
   <div class="stock-min-scroll">
    <div id="stockMinLista"></div>
+   <div class="stock-min-selection-bar">
+     <span id="stockMinSeleccionInfo" class="stock-min-small">Selecciona los materiales que deseas solicitar.</span>
+     <button type="button" class="stock-min-btn" onclick="stockMinSeleccionarTodos()">Seleccionar todos los pendientes</button>
+     <button type="button" class="stock-min-btn" onclick="stockMinLimpiarSeleccion()">Limpiar selección</button>
+   </div>
    <div class="stock-min-actions">
-     <button type="button" class="stock-min-btn primary" onclick="prepararCorreoStockMinimo()">✉ Redactar correo a Carolina</button>
-     <button type="button" id="stockMinConfirmarBtn" class="stock-min-btn" onclick="confirmarCorreoStockMinimo()" disabled>✓ Confirmar correo enviado</button>
+     <button type="button" id="stockMinRedactarSeleccionadosBtn" class="stock-min-btn primary" onclick="prepararCorreoStockMinimo('seleccionados')">✉ Redactar seleccionados</button>
+     <button type="button" id="stockMinRedactarTodosBtn" class="stock-min-btn primary" onclick="prepararCorreoStockMinimo('todos')">✉ Redactar todos los pendientes</button>
+     <button type="button" id="stockMinConfirmarBtn" class="stock-min-btn" onclick="confirmarCorreoStockMinimo('seleccionados')" disabled>✓ Confirmar seleccionados enviados</button>
+     <button type="button" id="stockMinConfirmarTodoBtn" class="stock-min-btn" onclick="confirmarCorreoStockMinimo('todos')" disabled>✓ Confirmar todo el correo</button>
      <button type="button" class="stock-min-btn" onclick="document.getElementById('stockMinConfiguracion').open=true;document.getElementById('stockMinConfiguracion').scrollIntoView({behavior:'smooth',block:'nearest'})">⚙ Configurar mínimos</button>
      <button type="button" class="stock-min-btn" onclick="cerrarGestionStockMinimo()">Cerrar recordatorio</button>
    </div>
    <div id="stockMinPreparadoNota" class="stock-min-message" style="display:none"></div>
    <textarea id="stockMinTextoCorreo" aria-label="Texto del correo para copiar" readonly style="display:none;width:100%;min-height:140px;border-radius:9px;background:#0b1931;color:#fff;padding:10px"></textarea>
-   <p class="stock-min-small">La aplicación abre un borrador de correo en Outlook o tu cliente predeterminado. Solo al confirmar manualmente que lo enviaste se guarda la constancia en Supabase. No se envía un correo automáticamente desde el navegador.</p>
+   <p class="stock-min-small">La aplicación abre un borrador de correo en Outlook o tu cliente predeterminado. Confirma cada material individualmente o selecciona los incluidos en el correo enviado. Solo esa confirmación guarda la constancia en Supabase. No se envía un correo automáticamente desde el navegador.</p>
    <details id="stockMinConfiguracion" class="stock-min-settings"><summary style="font-weight:800;cursor:pointer">⚙ Configuración de mínimos por SAP / bodega</summary>
     <h3 style="margin-top:13px">Definir o modificar el mínimo</h3>
     <div class="stock-min-inputs">
