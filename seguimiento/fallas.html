@@ -589,6 +589,43 @@ body.sidebar-hidden .table-horizontal-scroll{
 .massive-service-cut-wrap.cut-selected>.massive-service-card{box-shadow:0 0 0 2px #22d3ee;}
 #cutActiveService{font-weight:700;color:#a5f3fc;overflow-wrap:anywhere}
 @media(max-width:760px){.massive-service-cut-wrap{grid-template-columns:minmax(0,1fr) 30px}#ticketModal .service-cut-tab{padding:8px 4px;min-height:140px;font-size:10px}}
+
+/* Reporte de cobertura geográfica del inventario. */
+.btn.kmz-report{background:#0e7490;border:1px solid #22d3ee;color:#ecfeff}
+#kmzReportModal{z-index:245}
+#kmzReportModal>.kmz-report-dialog{width:min(1120px,100%);max-height:94dvh;min-width:0}
+#kmzReportModal .modal-header{align-items:center}
+#kmzReportModal h3{margin:0 0 6px;color:#a5f3fc}
+#kmzReportModal .report-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+#kmzReportModal .report-toolbar .btn,#kmzReportModal .report-toolbar .small-btn{min-height:40px;padding:9px 12px}
+#kmzReportModal .report-file{display:inline-flex;align-items:center;cursor:pointer}
+#kmzReportModal .report-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+#kmzReportModal .report-kpi{border:1px solid var(--border);border-radius:12px;padding:13px;background:#102039;min-width:0}
+#kmzReportModal .report-kpi small{display:block;color:#b9c9dd;line-height:1.35;font-size:12px}
+#kmzReportModal .report-kpi strong{display:block;font-size:25px;margin-top:5px}
+#kmzReportModal .report-kpi.good strong{color:#86efac}
+#kmzReportModal .report-kpi.bad strong{color:#fca5a5}
+#kmzReportModal .report-kpi.warn strong{color:#fde68a}
+#kmzReportModal .report-notice{padding:10px 12px;border:1px solid #155e75;background:#0e74901a;border-radius:10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#kmzReportModal .report-notice[data-kind="warn"]{color:#fde68a;background:#78350f30;border-color:#92400e}
+#kmzReportModal .report-notice[data-kind="error"]{color:#fecaca;background:#7f1d1d30;border-color:#991b1b}
+#kmzReportModal .report-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin:12px 0}
+#kmzReportModal .report-filters .control{width:100%;min-width:0}
+#kmzReportModal .report-table{overflow:auto;max-height:42dvh;border:1px solid var(--border);border-radius:12px}
+#kmzReportModal table{min-width:820px;width:100%;font-size:13px}
+#kmzReportModal thead th{position:sticky;top:0;z-index:2;background:#102039}
+#kmzReportModal td{vertical-align:middle}
+#kmzReportModal .report-empty{text-align:center;padding:24px;color:var(--muted)}
+#kmzReportModal .report-status{font-weight:700;white-space:nowrap}
+#kmzReportModal .report-status[data-state="missing"]{color:#fca5a5}
+#kmzReportModal .report-status[data-state="found"]{color:#86efac}
+#kmzReportModal .report-status[data-state="noid"]{color:#fde68a}
+#kmzReportModal button:disabled,#kmzReportModal select:disabled,#kmzReportModal input:disabled{opacity:.5;cursor:not-allowed}
+#kmzReportModal .report-file:has(input:disabled){opacity:.5;cursor:not-allowed}
+#kmzReportModal .report-footer{margin-top:10px;line-height:1.45}
+@media(max-width:850px){#kmzReportModal .report-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#kmzReportModal .report-filters{grid-template-columns:1fr 1fr}#kmzReportModal #kmzReportSearch{grid-column:1/-1}}
+@media(max-width:760px){#kmzReportModal>.kmz-report-dialog{max-height:100dvh;padding-bottom:35px}#kmzReportModal .report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#kmzReportModal .report-filters{grid-template-columns:1fr}#kmzReportModal .report-table{max-height:50dvh}#kmzReportModal .report-toolbar> *{flex:1;text-align:center;justify-content:center}}
+
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -806,6 +843,39 @@ También puedes separar los IDs por coma o punto y coma."></textarea>
   </div>
 </div>
 
+
+<div id="kmzReportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kmzReportTitle">
+  <div class="modal kmz-report-dialog">
+    <div class="modal-header">
+      <div><h3 id="kmzReportTitle">Cobertura de rutas KMZ</h3><div class="muted-note">Cruce de servicios del inventario de Nodo con las líneas de fibra del KMZ.</div></div>
+      <button class="close-btn" type="button" id="kmzReportClose" aria-label="Cerrar reporte">✕</button>
+    </div>
+    <div class="report-toolbar">
+      <button class="btn kmz-report" type="button" id="kmzReportRefresh">↻ Consultar KMZ GitHub</button>
+      <label class="small-btn report-file">Cargar KMZ/KML<input id="kmzReportFile" type="file" accept=".kmz,.kml" hidden></label>
+      <button class="btn excel" type="button" id="kmzReportExport" disabled>📊 Exportar reporte Excel</button>
+    </div>
+    <div id="kmzReportNotice" class="report-notice" role="status" aria-live="polite">Preparando consulta…</div>
+    <div class="report-kpis">
+      <div class="report-kpi"><small>Servicios con ID</small><strong id="kmzCountTotal">—</strong></div>
+      <div class="report-kpi good"><small>Con ruta KMZ</small><strong id="kmzCountFound">—</strong></div>
+      <div class="report-kpi bad"><small>Sin ruta KMZ</small><strong id="kmzCountMissing">—</strong></div>
+      <div class="report-kpi warn"><small>Registros sin ID</small><strong id="kmzCountNoid">—</strong></div>
+      <div class="report-kpi"><small>Cobertura (con ID)</small><strong id="kmzCountCoverage">—</strong></div>
+    </div>
+    <div class="report-filters">
+      <input class="control" id="kmzReportSearch" type="search" placeholder="Buscar ID, cliente, equipo o puerto" aria-label="Buscar en reporte" disabled>
+      <select class="control" id="kmzReportStatus" aria-label="Estado de ruta" disabled><option value="missing">Sin ruta KMZ</option><option value="found">Con ruta KMZ</option><option value="noid">Registros sin ID</option><option value="all">Todos los resultados</option></select>
+      <select class="control" id="kmzReportScope" aria-label="Alcance del inventario" disabled><option value="all">Todo el inventario de Nodo</option><option value="assigned">Con puerto asignado</option><option value="unassigned">Sin puerto asignado</option></select>
+    </div>
+    <div class="report-table" tabindex="0">
+      <table><thead><tr><th>ID cliente</th><th>Nombre cliente</th><th>Equipo / puerto asignado</th><th>Estado KMZ</th><th>Tramos</th></tr></thead><tbody id="kmzReportBody"><tr><td colspan="5" class="report-empty">Esperando consulta…</td></tr></tbody></table>
+    </div>
+    <div id="kmzReportVisible" class="muted-note report-footer"></div>
+    <div class="muted-note report-footer">Se agrupan IDs repetidos. El Excel incluye todos los resultados del alcance seleccionado, en hojas separadas. Que exista una coincidencia no garantiza continuidad ni exactitud física de la ruta.</div>
+  </div>
+</div>
+
 <div id="historyModal" class="modal-backdrop">
   <div class="modal small">
     <div class="modal-header">
@@ -839,6 +909,7 @@ function renderShell(){
           <div class="toolbar-right">
             <select id="sortBy" class="control"><option value="fecha_inicio_desc">Más recientes</option><option value="prioridad_desc">Prioridad alta primero</option><option value="prioridad_asc">Prioridad baja primero</option><option value="duracion_desc">Mayor duración</option><option value="ticket_asc">Ticket A-Z</option><option value="estado_asc">Estado</option></select>
             <button class="btn excel" onclick="exportarTicketsExcel()">📊 Exportar a Excel</button>
+            <button class="btn kmz-report" type="button" onclick="abrirReporteKmz()">🗺 Reporte KMZ</button>
             <button class="btn ghost" onclick="loadTickets()">Actualizar</button>
           </div>
         </div>
@@ -4172,6 +4243,7 @@ const $=id=>document.getElementById(id);
 let map=null, geojson=null, loading=null, revision=0, routeLayer=null, endpoints=null, marker=null, point=null, activeRoute=[], activeService='', activeKey='', requestedIdentity='', maxGap=0;
 const panel=$('cutPanel'), modal=$('ticketModal');
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+function kmzServicePattern(id){const needle=norm(id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const pattern=new RegExp('(^|[^A-Z0-9])'+needle+'([^A-Z0-9]|$)');return pattern;}
 const status=(t,error=false)=>{ $('cutMapStatus').textContent=t; $('cutMapStatus').style.color=error?'#fca5a5':'#bae6fd'; };
 const info=t=>{$('cutInfo').textContent=t;};
 function showEmpty(t){$('cutMapEmpty').textContent=t;$('cutMapEmpty').hidden=!t;}
@@ -4239,7 +4311,7 @@ function refreshServices(preferred){
 }
 function markEndpoints(){if(endpoints)map.removeLayer(endpoints);endpoints=L.layerGroup().addTo(map);for(const [index,label,color] of [[0,'A · Nodo (verificar)','#22c55e'],[activeRoute.length-1,'B · Cliente (verificar)','#f59e0b']]){const p=activeRoute[index];if(p)L.circleMarker([p.lat,p.lng],{radius:7,color:'#fff',fillColor:color,fillOpacity:1,weight:2}).bindTooltip(label,{permanent:true,direction:'top'}).addTo(endpoints);}}
 async function showRoute(force=false){const seq=++revision;clearRoute();const service=selected();requestedIdentity=serviceIdentity(service);markSelectedService();$('cutLocate').disabled=true;if(!service||!service.id){status(service?'Ingresa el ID del cliente en este servicio.':'Selecciona el servicio que deseas analizar.',true);showEmpty('Sin ruta seleccionada.');return;}if(!initMap())return;status('Buscando ruta de '+service.id+'…');showEmpty('Buscando ruta de '+service.id+'…');
- try{const data=await loadDefault(force);if(seq!==revision||!modal.classList.contains('cut-open')||serviceIdentity(selected())!==serviceIdentity(service))return;const needle=norm(service.id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const pattern=new RegExp('(^|[^A-Z0-9])'+needle+'([^A-Z0-9]|$)');const matched=data.features.filter(f=>pattern.test(norm(f.properties.search)));
+ try{const data=await loadDefault(force);if(seq!==revision||!modal.classList.contains('cut-open')||serviceIdentity(selected())!==serviceIdentity(service))return;const pattern=kmzServicePattern(service.id);const matched=data.features.filter(f=>pattern.test(norm(f.properties.search)));
  if(!matched.length){status('Sin ruta KMZ para '+service.id,true);showEmpty('No se encontró la ruta. Puedes cargar otro KMZ/KML.');return;}
  activeRoute=buildRoute(matched);activeService=service.id;activeKey=service.key;$('cutLocate').disabled=false;routeLayer=L.geoJSON({type:'FeatureCollection',features:matched},{style:{color:'#22d3ee',weight:6,opacity:1}}).addTo(map);markEndpoints();showEmpty('');resizeMap(true);status('Ruta localizada · '+matched.length+' tramo(s) · '+Math.round(routeLength(activeRoute)).toLocaleString('es-CO')+' m · '+service.id+(maxGap>25?' · Atención: separación entre tramos de hasta '+Math.round(maxGap)+' m':''),maxGap>25);
  }catch(e){if(seq!==revision)return;status('No fue posible cargar la ruta: '+e.message,true);showEmpty('Carga el KMZ/KML manualmente o revisa la conexión.');}}
@@ -4272,6 +4344,163 @@ $('cutCopy').addEventListener('click',async()=>{
   if(point===p){info(ok?'Ubicación copiada para WhatsApp. '+coords:'No se pudo copiar. Coordenadas: '+coords);if(!ok)window.prompt('Copia este mensaje:',lines.join('\n'));}
  }finally{if(point===p)$('cutCopy').disabled=false;}
 });
+
+/* Reporte de cobertura: consulta de solo lectura. Comparte el parser y el criterio de coincidencia del detector. */
+const reportModal=$('kmzReportModal');
+let audit=null, auditSequence=0, auditBusy=false, auditTrigger=null;
+const reportStateLabel={missing:'Sin ruta KMZ',found:'Con ruta KMZ',noid:'Sin ID en Nodo'};
+const reportNumber=n=>n.toLocaleString('es-CO');
+function auditNotice(t,kind='info'){$('kmzReportNotice').textContent=t;$('kmzReportNotice').dataset.kind=kind;}
+function auditEnable(busy,ready){
+ auditBusy=busy;
+ for(const id of ['kmzReportRefresh','kmzReportFile'])$(id).disabled=busy;
+ for(const id of ['kmzReportExport','kmzReportSearch','kmzReportStatus','kmzReportScope'])$(id).disabled=busy||!ready;
+}
+function auditBlank(message){
+ for(const id of ['kmzCountTotal','kmzCountFound','kmzCountMissing','kmzCountNoid','kmzCountCoverage'])$(id).textContent='—';
+ $('kmzReportBody').innerHTML='<tr><td colspan="5" class="report-empty">'+esc(message)+'</td></tr>';
+ $('kmzReportVisible').textContent='';
+}
+function auditTimestamp(){return new Date().toLocaleString('es-CO',{timeZone:'America/Bogota'});}
+async function auditLoadKmz(file){
+ if(file)return {data:await parseFile(file,/.kml$/i.test(file.name)),source:'Archivo local: '+file.name,cached:false};
+ let originalError;
+ try{
+  const response=await fetch(QR_DEFAULT_KMZ,{cache:'no-store',mode:'cors',signal:AbortSignal.timeout(25000)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const blob=await response.blob();
+  const data=await parseFile(blob);
+  await qrSaveKmzBlob(blob);
+  return {data,source:'GitHub · RED VILLAVICENCIO-V2.kmz',cached:false};
+ }catch(e){originalError=e;}
+ const blob=await qrLoadSavedKmzBlob();
+ if(!blob)throw Error('No se pudo obtener el KMZ de GitHub y no hay copia local utilizable. '+(originalError?.message||''));
+ const data=await parseFile(blob);
+ return {data,source:'Copia del navegador · RED VILLAVICENCIO-V2.kmz (fecha no verificada)',cached:true};
+}
+function auditBuildRows(inventory,data){
+ const groups=new Map();
+ const assignments=new Map();
+ const ports=new Map(inventory.ports.map(p=>[String(p.id),p]));
+ const equipment=new Map(inventory.equipments.map(e=>[String(e.id),e]));
+ for(const a of inventory.assignments){
+  if(a.client_id==null||a.port_id==null||!String(a.port_id).trim())continue;
+  const key=String(a.client_id);
+  if(!assignments.has(key))assignments.set(key,new Set());
+  assignments.get(key).add(String(a.port_id));
+ }
+ for(const c of inventory.clients){
+  const raw=String(c.identificador_servicio??'').trim();
+  const id=norm(raw);
+  // Un registro sin ID no se puede agrupar como un cliente único.
+  const key=id?'id:'+id:'record:'+String(c.id);
+  if(!groups.has(key))groups.set(key,{id,names:new Set(),addresses:new Set(),coordinates:new Set(),portIds:new Set(),recordIds:new Set()});
+  const g=groups.get(key);
+  g.recordIds.add(String(c.id));
+  const name=extraerPrimerValor(c,['nombre_cliente','cliente','nombre']);
+  const address=extraerPrimerValor(c,['direccion_cliente','direccion','direccion_servicio','direccion_sitio']);
+  const coord=extraerCoordenadaGenerica(c);
+  if(name)g.names.add(name);if(address)g.addresses.add(address);if(coord)g.coordinates.add(coord);
+  for(const p of assignments.get(String(c.id))||[])g.portIds.add(p);
+ }
+ const searches=data.features.map(f=>norm(f.properties.search));
+ const rows=[];
+ for(const g of groups.values()){
+  const pattern=g.id?kmzServicePattern(g.id):null;
+  const matched=pattern?searches.reduce((n,t)=>n+(pattern.test(t)?1:0),0):0;
+  const tech=[...g.portIds].map(id=>{
+   const p=ports.get(id);if(!p)return 'Puerto ID '+id;
+   const e=equipment.get(String(p.equipment_id));return [e?.nombre||e?.demonico||'Equipo sin nombre',nodoPortLabel(p)].filter(Boolean).join(' / ');
+  });
+  rows.push({id:g.id,name:[...g.names].join(' | '),address:[...g.addresses].join(' | '),coord:[...g.coordinates].join(' | '),
+    tech:[...new Set(tech)].join(' · '),assigned:g.portIds.size,records:g.recordIds.size,recordIds:[...g.recordIds].join(' | '),
+    matched:g.id?matched:null,state:!g.id?'noid':matched?'found':'missing'});
+ }
+ return rows.sort((a,b)=>a.id.localeCompare(b.id,'es',{numeric:true})||a.name.localeCompare(b.name,'es'));
+}
+function auditScoped(){
+ if(!audit)return [];
+ const scope=$('kmzReportScope').value;
+ return audit.rows.filter(r=>scope==='assigned'?r.assigned>0:scope==='unassigned'?r.assigned===0:true);
+}
+function auditCounts(rows){
+ const found=rows.filter(r=>r.state==='found').length,missing=rows.filter(r=>r.state==='missing').length,noid=rows.filter(r=>r.state==='noid').length;
+ const total=found+missing;
+ return {found,missing,noid,total,coverage:total?found/total:null};
+}
+function auditRender(){
+ if(!audit)return;
+ const scope=auditScoped(),c=auditCounts(scope);
+ $('kmzCountTotal').textContent=reportNumber(c.total);
+ $('kmzCountFound').textContent=reportNumber(c.found);
+ $('kmzCountMissing').textContent=reportNumber(c.missing);
+ $('kmzCountNoid').textContent=reportNumber(c.noid);
+ $('kmzCountCoverage').textContent=c.coverage===null?'—':(100*c.coverage).toLocaleString('es-CO',{maximumFractionDigits:1})+'%';
+ const state=$('kmzReportStatus').value,query=norm($('kmzReportSearch').value);
+ const visible=scope.filter(r=>(state==='all'||state===r.state)&&(!query||norm([r.id,r.name,r.tech,r.address].join(' ')).includes(query)));
+ $('kmzReportBody').innerHTML=visible.length?visible.map(r=>'<tr><td>'+esc(r.id||'—')+'</td><td>'+esc(r.name||'—')+'</td><td>'+esc(r.tech||'Sin puerto asignado')+'</td><td><span class="report-status" data-state="'+r.state+'">'+reportStateLabel[r.state]+'</span></td><td>'+esc(r.matched===null?'—':reportNumber(r.matched))+'</td></tr>').join(''):'<tr><td colspan="5" class="report-empty">No hay registros que coincidan con este filtro.</td></tr>';
+ $('kmzReportVisible').textContent=reportNumber(visible.length)+' resultado(s) visibles de '+reportNumber(scope.length)+' en el alcance.';
+}
+async function auditRun(file=null){
+ if(auditBusy)return;
+ const seq=++auditSequence;
+ audit=null;auditEnable(true,false);auditBlank('Consultando inventario y archivo geográfico…');auditNotice('Consultando inventario de Nodo y '+(file?file.name:'KMZ GitHub')+'…');
+ try{
+  const [inventory,mapData]=await Promise.all([cargarInventarioNodoFallas(true),auditLoadKmz(file)]);
+  if(seq!==auditSequence)return;
+  if(!inventory.clients.length)throw Error('La consulta de Nodo devolvió 0 clientes. Verifica el acceso y el inventario antes de generar el reporte.');
+  const rows=auditBuildRows(inventory,mapData.data);
+  audit={rows,source:mapData.source,cached:mapData.cached,timestamp:auditTimestamp(),features:mapData.data.features.length,inventoryCount:inventory.clients.length};
+  auditNotice(audit.source+' · '+reportNumber(audit.features)+' tramos geográficos · '+reportNumber(audit.inventoryCount)+' registros de Nodo · Consulta: '+audit.timestamp+(audit.cached?' · No fue posible consultar GitHub. La copia podría estar desactualizada.':''),audit.cached?'warn':'info');
+  auditRender();auditEnable(false,true);
+ }catch(err){
+  if(seq!==auditSequence)return;
+  audit=null;auditBlank('No se generó el reporte. Puedes intentar de nuevo o cargar otro archivo.');
+  auditNotice('No fue posible completar el cruce: '+(err?.message||String(err)),'error');auditEnable(false,false);
+ }
+}
+function closeKmzReport(){
+ ++auditSequence;audit=null;auditEnable(false,false);
+ reportModal.classList.remove('show');
+ if(auditTrigger?.isConnected)auditTrigger.focus();
+}
+window.abrirReporteKmz=function(){
+ if(reportModal.classList.contains('show'))return;
+ auditTrigger=document.activeElement;
+ $('kmzReportStatus').value='missing';$('kmzReportScope').value='all';$('kmzReportSearch').value='';
+ reportModal.classList.add('show');$('kmzReportClose').focus();auditRun();
+};
+$('kmzReportClose').addEventListener('click',closeKmzReport);
+$('kmzReportRefresh').addEventListener('click',()=>auditRun());
+$('kmzReportFile').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)auditRun(file);});
+$('kmzReportSearch').addEventListener('input',auditRender);
+for(const id of ['kmzReportStatus','kmzReportScope'])$(id).addEventListener('change',auditRender);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reportModal.classList.contains('show'))closeKmzReport();});
+$('kmzReportExport').addEventListener('click',()=>{
+ if(!audit||auditBusy)return;
+ if(typeof XLSX==='undefined'){alert('No cargó la librería de Excel. Revisa la conexión.');return;}
+ try{
+  const rows=auditScoped(),c=auditCounts(rows),wb=XLSX.utils.book_new();
+  const summary=XLSX.utils.aoa_to_sheet([
+   ['REPORTE DE COBERTURA KMZ',''],['Fecha de consulta (Colombia)',audit.timestamp],['Fuente geográfica',audit.source],
+   ['Alcance',$('kmzReportScope').selectedOptions[0].textContent],['Registros consultados de Nodo',audit.inventoryCount],['Tramos del archivo',audit.features],
+   ['Servicios únicos con ID',c.total],['Con ruta KMZ',c.found],['Sin ruta KMZ',c.missing],['Registros sin ID',c.noid],['Cobertura',c.coverage===null?'No aplica':c.coverage],
+   ['Criterio','Coincidencia exacta del ID en texto de un Placemark o su carpeta y presencia de una línea geográfica.'],
+   ['Advertencia',audit.cached?'Copia local: vigencia no verificada.':'Una coincidencia no valida continuidad ni precisión física de la ruta.']
+  ]);
+  if(c.coverage!==null)summary.B11.z='0.0%';
+  summary['!cols']=[{wch:37},{wch:95}];XLSX.utils.book_append_sheet(wb,summary,'Resumen');
+  const headers=['ID cliente','Nombre cliente','Equipo / puerto asignado','Estado KMZ','Tramos KMZ','Puertos asignados','Dirección cliente (Nodo)','Coordenada cliente (Nodo)','Registros en Nodo','ID interno Nodo'];
+  for(const [state,name] of [['missing','Sin ruta KMZ'],['found','Con ruta KMZ'],['noid','Sin ID en Nodo']]){
+   const body=rows.filter(r=>r.state===state).map(r=>[r.id,r.name,r.tech,reportStateLabel[r.state],r.matched??'',r.assigned,r.address,r.coord,r.records,r.recordIds]);
+   const ws=XLSX.utils.aoa_to_sheet([headers,...body]);ws['!cols']=[18,48,50,22,14,17,48,26,18,40].map(wch=>({wch}));
+   ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name);
+  }
+  const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  XLSX.writeFile(wb,'reporte_cobertura_kmz_'+fecha+'.xlsx');
+ }catch(err){console.error('Error exportando reporte KMZ',err);alert('No fue posible exportar el reporte: '+(err?.message||err));}
+});
+
 // El formulario puede cambiar de cliente mientras el panel está abierto: invalida rutas antiguas.
 function syncService(){if(!modal.classList.contains('cut-open'))return;const massive=$('ticketForm').elements.es_falla_masiva.value==='SI';refreshServices(massive?undefined:'single');if(serviceIdentity(selected())!==requestedIdentity)showRoute();}
 $('ticketForm').addEventListener('change',e=>{if(e.target.name==='id_cliente'||e.target.name==='es_falla_masiva')syncService();});
@@ -4286,8 +4515,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
 </script>
 </body>
 </html>
-
-
 
 
 
