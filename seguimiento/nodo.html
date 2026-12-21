@@ -753,23 +753,6 @@
     .qr-otdr-label{background:#7f1d1d!important;color:#fff!important;border:1px solid #fecaca!important;border-radius:8px!important;font-weight:800!important}
     body.qr-map-is-fullscreen{overflow:hidden!important}
 
-
-    /* Barra lateral centralizada: el contenido se carga desde barra_lateral.html */
-    .node-shell{height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr);overflow:hidden;position:relative;transition:grid-template-columns .22s ease}
-    .node-shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)}
-    .node-sidebar{height:100vh;min-width:0;overflow:hidden;border-right:1px solid rgba(255,255,255,.10);background:#08142a;transition:opacity .18s ease}
-    .node-shell.sidebar-collapsed .node-sidebar{opacity:0;pointer-events:none;border-right:0}
-    .node-sidebar iframe{display:block;width:100%;height:100vh;border:0;background:#08142a}
-    .node-shell > .app{min-width:0;width:100%}
-    .node-sidebar-toggle{position:absolute;left:250px;top:50%;transform:translate(-50%,-50%);z-index:12000;width:24px;height:74px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:0 10px 10px 0;background:#16356f;color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:left .22s ease,background .15s ease}
-    .node-sidebar-toggle:hover{background:#24509b}
-    .node-shell.sidebar-collapsed .node-sidebar-toggle{left:0;transform:translate(0,-50%)}
-    @media(max-width:700px){
-      .node-shell{grid-template-columns:210px minmax(0,1fr)}
-      .node-shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)}
-      .node-sidebar-toggle{left:210px}
-      .node-shell.sidebar-collapsed .node-sidebar-toggle{left:0}
-    }
 </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -777,16 +760,7 @@
   <script defer src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
 </head>
 <body>
-  <div class="node-shell">
-    <aside class="node-sidebar" aria-label="Barra lateral Nodo O&amp;M">
-      <iframe
-        id="sidebarFrame"
-        src="barra_lateral.html?page=nodo.html"
-        title="Barra lateral Nodo O&amp;M"
-      ></iframe>
-    </aside>
-    <button id="nodeSidebarToggle" class="node-sidebar-toggle" type="button" onclick="toggleNodeSidebar()" aria-label="Ocultar barra lateral" title="Ocultar barra lateral">‹</button>
-    <div class="app">
+  <div class="app">
     <div class="topbar">
       <div class="brand">Inventario Visual Fibra</div>
       <button id="mobileMenuBtn" class="secondary mobile-menu-toggle" type="button" onclick="toggleMobileMenu()">☰ Más opciones</button>
@@ -836,7 +810,6 @@
       <div id="workspace" class="workspace">
         <svg id="linkOverlay"></svg>
       </div>
-    </div>
     </div>
   </div>
 
@@ -5080,8 +5053,7 @@
         return;
       }
 
-      const occupiedPorts = ports
-        .filter(port => port.estado === 'ocupado' || getAssignmentByPort(port.id))
+      const allPorts = [...ports]
         .sort((a, b) => {
           const eqA = getEquipmentById(a.equipment_id);
           const eqB = getEquipmentById(b.equipment_id);
@@ -5094,12 +5066,12 @@
             Number(a.numero_puerto) - Number(b.numero_puerto);
         });
 
-      if (!occupiedPorts.length) {
-        toast('No hay puertos ocupados para exportar');
+      if (!allPorts.length) {
+        toast('No hay puertos para exportar');
         return;
       }
 
-      const rows = occupiedPorts.map(port => {
+      const rows = allPorts.map(port => {
         const equipment = getEquipmentById(port.equipment_id);
         const rack = getRackById(equipment?.rack_id);
         const client = getClientByPort(port.id);
@@ -5118,7 +5090,7 @@
           'Unidades rack': equipment?.unidades_rack || 1,
           'Tipo de puerto': getPortType(port).toUpperCase(),
           'Puerto': getPortDisplayLabel(port),
-          'Estado': String(port.estado || '').toUpperCase(),
+          'Estado': port.estado === 'danado' ? 'DAÑADO' : String(port.estado || '').toUpperCase(),
           'Cable': getCableById(port.cable_id)?.nombre || '',
           'Capilaridad cable': getCableById(port.cable_id)?.capilaridad || '',
           'Tipo fibra cable': getCableById(port.cable_id)?.tipo_fibra || '',
@@ -5138,7 +5110,7 @@
         .map(equipment => {
           const rack = getRackById(equipment.rack_id);
           const eqPorts = ports.filter(p => p.equipment_id === equipment.id);
-          const occupied = eqPorts.filter(p => p.estado === 'ocupado' || getAssignmentByPort(p.id)).length;
+          const occupied = eqPorts.filter(p => p.estado === 'ocupado').length;
 
           return {
             'Rack': rack?.nombre || '',
@@ -5146,7 +5118,7 @@
             'Equipo': equipment.nombre || '',
             'Cantidad total de puertos': eqPorts.length,
             'Puertos ocupados': occupied,
-            'Puertos libres': eqPorts.filter(p => p.estado === 'libre' && !getAssignmentByPort(p.id)).length,
+            'Puertos libres': eqPorts.filter(p => p.estado === 'libre').length,
             'Puertos reservados': eqPorts.filter(p => p.estado === 'reservado').length,
             'Puertos dañados': eqPorts.filter(p => p.estado === 'danado').length,
             'Porcentaje ocupación': eqPorts.length ? occupied / eqPorts.length : 0
@@ -5156,10 +5128,10 @@
 
       const workbook = XLSX.utils.book_new();
 
-      const occupiedSheet = XLSX.utils.json_to_sheet(rows);
-      autoSizeWorksheetColumns(occupiedSheet, rows);
-      occupiedSheet['!autofilter'] = { ref: occupiedSheet['!ref'] };
-      occupiedSheet['!freeze'] = { xSplit: 0, ySplit: 1 };
+      const allPortsSheet = XLSX.utils.json_to_sheet(rows);
+      autoSizeWorksheetColumns(allPortsSheet, rows);
+      allPortsSheet['!autofilter'] = { ref: allPortsSheet['!ref'] };
+      allPortsSheet['!freeze'] = { xSplit: 0, ySplit: 1 };
 
       const summarySheet = XLSX.utils.json_to_sheet(summaryRows);
       autoSizeWorksheetColumns(summarySheet, summaryRows);
@@ -5172,7 +5144,7 @@
         if (cell) cell.z = '0.00%';
       }
 
-      XLSX.utils.book_append_sheet(workbook, occupiedSheet, 'Puertos ocupados');
+      XLSX.utils.book_append_sheet(workbook, allPortsSheet, 'Todos los puertos');
       XLSX.utils.book_append_sheet(workbook, summarySheet, 'Resumen equipos');
 
       const now = new Date();
@@ -5182,7 +5154,7 @@
         String(now.getDate()).padStart(2, '0')
       ].join('-');
 
-      XLSX.writeFile(workbook, `reporte_puertos_ocupados_${stamp}.xlsx`);
+      XLSX.writeFile(workbook, `reporte_inventario_puertos_${stamp}.xlsx`);
       toast('Reporte Excel generado');
     };
 
@@ -6648,20 +6620,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js">
 </script>
-
-<script>
-  function toggleNodeSidebar(){
-    const shell=document.querySelector('.node-shell');
-    const btn=document.getElementById('nodeSidebarToggle');
-    if(!shell || !btn) return;
-    const collapsed=shell.classList.toggle('sidebar-collapsed');
-    btn.textContent=collapsed?'›':'‹';
-    btn.setAttribute('aria-label',collapsed?'Mostrar barra lateral':'Ocultar barra lateral');
-    btn.title=collapsed?'Mostrar barra lateral':'Ocultar barra lateral';
-  }
-</script>
 </body>
 </html>
+
 
 
 
