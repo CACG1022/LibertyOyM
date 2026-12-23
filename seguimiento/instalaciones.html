@@ -428,6 +428,17 @@
 #permisoCorreoModal .permit-import-label{color:#fff;background:#1a3554;padding:10px 12px;border:1px solid rgba(125,163,215,.42);border-radius:9px;font-size:12px;cursor:pointer}
 #permisoCorreoModal .permit-import-bar input[type=file]{flex:1 1 200px;width:auto!important;max-width:310px;color:#c5dbf1!important;font-size:11px!important;padding:6px!important;min-height:32px!important}
 .install-permission-mail-actions .hint{max-width:380px}
+
+/* Seguimiento contratista y organización del cierre */
+.contractor-subtitle{font-weight:800;color:#b9d6ff;font-size:12px;margin:16px 0 10px;padding-bottom:7px;border-bottom:1px solid rgba(148,163,184,.2)}
+.contractor-help{color:#a8bedc;font-size:12px;line-height:1.5;margin:8px 0 14px}
+.contractor-section{border-color:rgba(20,184,166,.35)!important;background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(15,23,42,.25))!important}
+.contractor-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:end;gap:5px}
+.contractor-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.contractor-metric{background:rgba(13,148,136,.1);border:1px solid rgba(45,212,191,.28);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px}
+.contractor-metric span{font-size:11px;color:#c5e8e6}.contractor-metric strong{font-size:23px;color:#fff}.contractor-metric small{color:#a1b6ca;font-size:10px}
+.contractor-validation{color:#fca5a5;font-size:12px;margin:10px 0 0}
+@media(max-width:720px){.contractor-metrics{grid-template-columns:1fr}}
 </style>
 
 <style>
@@ -1137,20 +1148,44 @@
 
         <section class="install-form-section closing">
           <div class="install-form-section-title"><span class="num">4</span> Agendamiento, entrega y cierre</div>
+          <div class="contractor-subtitle">A. Programación de trabajos</div>
           <div class="install-section-grid">
-            <div class="field"><label class="install-date-label">Fecha agendamiento PE</label><input type="date" name="fecha_agendamiento_pe"></div>
+            <div class="field"><label class="install-date-label">Fecha agendamiento PE</label><input type="date" name="fecha_agendamiento_pe" onchange="calcularTiempoContratista()" oninput="calcularTiempoContratista()"></div>
             <div class="field"><label class="install-date-label">Fecha agendamiento PI</label><input type="date" name="fecha_agendamiento_pi"></div>
             <div class="field"><label>Hora agendamiento</label><input type="time" name="hora_agendamiento"></div>
-            <div class="field"><label class="install-date-label">Fecha de entrega</label><input type="date" name="fecha_entrega" onchange="calcularTiemposMuertosInstalacion(); calcularTiempoDocumentacion()"></div>
+            <div class="field contractor-action"><button type="button" class="small-btn" style="background:#5146a5;border-color:#9588df;color:white;font-weight:800;min-height:42px" onclick="abrirAgendaAprovisionamiento(null,true)">Agenda aprovisionamiento</button><span class="muted-note">Usa la fecha PI o PE y la hora indicada.</span></div>
+          </div>
+          <div class="contractor-subtitle">B. Entrega técnica</div>
+          <div class="install-section-grid">
+            <div class="field"><label class="install-date-label">Fecha de entrega del servicio</label><input type="date" name="fecha_entrega" onchange="calcularTiemposMuertosInstalacion(); calcularTiempoDocumentacion()"></div>
             <div class="field"><label>Longitud enlace / OTDR (m)</label><input type="number" name="longitud_enlace_otdr" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 3250"></div>
+          </div>
+          <div class="contractor-subtitle">C. Indicadores generales</div>
+          <div class="install-section-grid">
             <div class="field span-2"><label>Tiempo total instalación</label><input name="tiempo_total_instalacion" readonly></div>
             <div class="field span-2"><label>Tiempo efectivo instalación</label><input name="tiempo_efectivo_instalacion" readonly></div>
-            <div class="field span-2" style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><button type="button" class="small-btn" style="background:#5146a5;border-color:#9588df;color:white;font-weight:800;min-height:42px;width:auto" onclick="abrirAgendaAprovisionamiento(null,true)">Agenda aprovisionamiento</button><span class="muted-note">Usa la fecha PI o PE y la hora del formulario.</span></div>
           </div>
         </section>
 
+        <section class="install-form-section contractor-section">
+          <div class="install-form-section-title"><span class="num">5</span> Seguimiento de tiempos del contratista</div>
+          <p class="contractor-help">Control desde la asignación formal al contratista hasta la terminación de sus trabajos. Independiente de la entrega del servicio al cliente.</p>
+          <div class="install-section-grid">
+            <div class="field"><label>Fecha asignación al contratista</label><input type="date" name="fecha_asignacion_contratista" readonly title="Se completa automáticamente con la fecha de agendamiento PE"></div>
+            <div class="field"><label>Fecha inicio de trabajos</label><input type="date" name="fecha_inicio_contratista" onchange="calcularTiempoContratista()"></div>
+            <div class="field"><label>Fecha finalización de trabajos</label><input type="date" name="fecha_fin_contratista" onchange="calcularTiempoContratista()"></div>
+            <div class="field"><label>Estado de ejecución del contratista</label><select name="estado_contratista" onchange="calcularTiempoContratista()"><option value="PENDIENTE">PENDIENTE</option><option value="ASIGNADO">ASIGNADO</option><option value="EN_EJECUCION">EN EJECUCIÓN</option><option value="FINALIZADO">FINALIZADO</option><option value="SUSPENDIDO">SUSPENDIDO</option></select></div>
+          </div>
+          <div class="contractor-metrics">
+            <div class="contractor-metric"><span>Desde asignación hasta hoy / finalización</span><strong id="kpiTiempoContratista">—</strong><small>Días calendario transcurridos</small></div>
+            <div class="contractor-metric"><span>Espera para iniciar</span><strong id="kpiEsperaContratista">—</strong><small>Asignación → inicio de trabajos</small></div>
+            <div class="contractor-metric"><span>Ejecución de trabajos</span><strong id="kpiEjecucionContratista">—</strong><small>Inicio → finalización (o hoy)</small></div>
+          </div>
+          <p id="contratistaValidacion" class="contractor-validation" role="status"></p>
+        </section>
+
         <section class="install-form-section documentation">
-          <div class="install-form-section-title"><span class="num">5</span> DOCUMENTACIÓN</div>
+          <div class="install-form-section-title"><span class="num">6</span> DOCUMENTACIÓN</div>
           <div class="install-section-grid">
             <div class="field span-2">
               <label class="install-date-label">Fecha entrega de documentación</label>
@@ -4450,6 +4485,32 @@ async function solicitarContratistaInstalacion(id){
 }
 function copiarCuerpoInstalacionPreview(){ const txt = document.getElementById('installTemplatePreview')?.value || ''; navigator.clipboard?.writeText(txt).catch(()=>{}); }
 
+
+// Indicadores del contratista: días calendario transcurridos (diferencia entre fechas).
+function calcularTiempoContratista(){
+  const f=document.getElementById('instalacionForm'); if(!f)return true;
+  const fechaPE=f.elements['fecha_agendamiento_pe']?.value||'';
+  const asignacion=f.elements['fecha_asignacion_contratista'];
+  if(asignacion) asignacion.value=fechaPE;
+  const a=fechaPE;
+  const i=f.elements['fecha_inicio_contratista']?.value||'';
+  const z=f.elements['fecha_fin_contratista']?.value||'';
+  const hoy=new Date();const hoyISO=[hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,'0'),String(hoy.getDate()).padStart(2,'0')].join('-');
+  const dias=(desde,hasta)=>Math.round((Date.parse(hasta+'T12:00:00Z')-Date.parse(desde+'T12:00:00Z'))/86400000);
+  const errores=[];
+  if(i&&!a)errores.push('Registra primero la asignación.');
+  if(z&&!a)errores.push('La finalización requiere fecha de asignación.');
+  if(a&&i&&i<a)errores.push('El inicio es anterior a la asignación.');
+  if(a&&z&&z<a)errores.push('La finalización es anterior a la asignación.');
+  if(i&&z&&z<i)errores.push('La finalización es anterior al inicio.');
+  const mostrar=(id,desde,hasta)=>{const el=document.getElementById(id);if(el)el.textContent=desde&&hasta&&hasta>=desde?`${dias(desde,hasta)} días`:'—';};
+  mostrar('kpiTiempoContratista',a,z||hoyISO);
+  mostrar('kpiEsperaContratista',a,i||(!z?hoyISO:''));
+  mostrar('kpiEjecucionContratista',i,z||hoyISO);
+  const aviso=document.getElementById('contratistaValidacion');if(aviso)aviso.textContent=errores.join(' ');
+  return errores.length===0;
+}
+
 window.openFormModal = function(row=null){
   const modal = document.getElementById('formModal');
   const form = document.getElementById('instalacionForm');
@@ -4482,6 +4543,7 @@ window.openFormModal = function(row=null){
   toggleRadicacionTelefonicaSection();
   calcularTiemposMuertosInstalacion();
   calcularTiempoDocumentacion();
+  calcularTiempoContratista();
   actualizarRequeridoFechaEntrega();
   setMaterialsVisibility();
   modal.classList.add('show');
@@ -4735,6 +4797,10 @@ document.getElementById('instalacionForm').addEventListener('submit', async func
       return;
     }
 
+    if(!calcularTiempoContratista()){
+      msg.style.color='#fecaca'; msg.textContent='Revisa las fechas del contratista: la asignación debe ser anterior o igual al inicio y la finalización, y el inicio anterior o igual a la finalización.';
+      return;
+    }
     calcularTiemposMuertosInstalacion();
     const client = await resolveClient();
 
@@ -4779,6 +4845,10 @@ document.getElementById('instalacionForm').addEventListener('submit', async func
       fecha_agendamiento_pi: el['fecha_agendamiento_pi']?.value || null,
       hora_agendamiento: el['hora_agendamiento']?.value || null,
       fecha_entrega: el['fecha_entrega']?.value || null,
+      fecha_asignacion_contratista: el['fecha_asignacion_contratista']?.value || null,
+      fecha_inicio_contratista: el['fecha_inicio_contratista']?.value || null,
+      fecha_fin_contratista: el['fecha_fin_contratista']?.value || null,
+      estado_contratista: el['estado_contratista']?.value || 'PENDIENTE',
       longitud_enlace_otdr: (el['longitud_enlace_otdr']?.value || '').trim() !== '' ? Number(el['longitud_enlace_otdr'].value) : null,
       fecha_entrega_documentacion: el['fecha_entrega_documentacion']?.value || null,
       observaciones: (el['observaciones']?.value || '').trim() || null,
@@ -6979,8 +7049,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 
 </body>
 </html>
-
-
 
 
 
